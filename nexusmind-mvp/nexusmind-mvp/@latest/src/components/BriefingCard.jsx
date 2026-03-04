@@ -2,6 +2,7 @@ import './BriefingCard.css'
 
 function BriefingCard({ briefing }) {
   const formatDate = (dateString) => {
+    if (!dateString) return 'N/A'
     const date = new Date(dateString)
     return date.toLocaleString('en-US', {
       month: 'short',
@@ -25,7 +26,7 @@ function BriefingCard({ briefing }) {
       <div className="card-footer">
         <span className="status">{briefing.status}</span>
         <span className="timestamp">
-          Generated: {formatDate(briefing.createdAt)}
+          Generated: {formatDate(briefing.createAt || briefing.createdAt)}
         </span>
       </div>
     </div>
