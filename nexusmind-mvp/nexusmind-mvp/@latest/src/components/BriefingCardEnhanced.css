@@ -3,11 +3,12 @@
   background: var(--glass-bg);
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  padding: 24px;
+  padding: 28px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(10px);
   overflow: hidden;
+  min-height: 280px;
 }
 
 .card-glow {
@@ -45,9 +46,11 @@
 }
 
 .card-title {
-  font-size: 18px;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
+  line-height: 1.4;
+  margin-bottom: 12px;
   margin: 0 0 8px 0;
   line-height: 1.4;
   display: -webkit-box;

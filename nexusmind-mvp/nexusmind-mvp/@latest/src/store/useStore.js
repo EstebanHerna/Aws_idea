@@ -13,7 +13,7 @@ export const useStore = create((set, get) => ({
   briefings: [],
   setBriefings: (briefings) => set({ briefings }),
   
-  // Favorites
+  // Favorites - using createAt as unique ID
   favorites: JSON.parse(localStorage.getItem('nexusmind-favorites') || '[]'),
   toggleFavorite: (briefingId) => set((state) => {
     const newFavorites = state.favorites.includes(briefingId)
@@ -22,6 +22,10 @@ export const useStore = create((set, get) => ({
     localStorage.setItem('nexusmind-favorites', JSON.stringify(newFavorites));
     return { favorites: newFavorites };
   }),
+  isFavorite: (briefingId) => {
+    const { favorites } = get();
+    return favorites.includes(briefingId);
+  },
 
   // Search & Filters
   searchQuery: '',
@@ -61,7 +65,7 @@ export const useStore = create((set, get) => ({
     // Tag filter
     if (filterTag !== 'all') {
       if (filterTag === 'favorites') {
-        filtered = filtered.filter(b => favorites.includes(b.briefingId));
+        filtered = filtered.filter(b => favorites.includes(b.createAt || b.createdAt));
       }
     }
 

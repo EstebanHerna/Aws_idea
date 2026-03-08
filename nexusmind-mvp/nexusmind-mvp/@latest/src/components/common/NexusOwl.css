@@ -1,0 +1,75 @@
+.nexus-owl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.owl-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
+  transition: filter 0.3s ease;
+}
+
+.nexus-owl:hover .owl-svg {
+  filter: drop-shadow(0 6px 16px rgba(59, 130, 246, 0.5));
+}
+
+.owl-body,
+.owl-head {
+  transition: all 0.3s ease;
+}
+
+.nexus-owl:hover .owl-body,
+.nexus-owl:hover .owl-head {
+  filter: brightness(1.1);
+}
+
+.pupil {
+  transition: transform 0.2s ease;
+}
+
+.wing {
+  transform-origin: center;
+  animation: wingFlap 2s ease-in-out infinite;
+}
+
+@keyframes wingFlap {
+  0%, 100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.9);
+  }
+}
+
+.beak {
+  transition: transform 0.2s ease;
+}
+
+.nexus-owl:active .beak {
+  transform: scale(0.95);
+}
+
+/* Size variants */
+.nexus-owl.small {
+  width: 32px;
+  height: 32px;
+}
+
+.nexus-owl.medium {
+  width: 48px;
+  height: 48px;
+}
+
+.nexus-owl.large {
+  width: 80px;
+  height: 80px;
+}
+
+.nexus-owl.xlarge {
+  width: 120px;
+  height: 120px;
+}

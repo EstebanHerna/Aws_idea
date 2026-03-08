@@ -7,7 +7,8 @@ import './BriefingCardEnhanced.css';
 
 function BriefingCardEnhanced({ briefing, index }) {
   const { favorites, toggleFavorite, setSelectedBriefing } = useStore();
-  const isFavorite = favorites.includes(briefing.briefingId);
+  const briefingId = briefing.createAt || briefing.createdAt;
+  const isFavorite = favorites.includes(briefingId);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
@@ -52,8 +53,10 @@ function BriefingCardEnhanced({ briefing, index }) {
 
   const handleFavorite = (e) => {
     e.stopPropagation();
-    toggleFavorite(briefing.briefingId);
-    toast.success(isFavorite ? 'Removed from favorites' : 'Added to favorites');
+    toggleFavorite(briefingId);
+    toast.success(isFavorite ? 'Removed from favorites' : 'Added to favorites', {
+      icon: isFavorite ? '💔' : '⭐'
+    });
   };
 
   return (
