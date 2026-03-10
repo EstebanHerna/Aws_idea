@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckSquare, Star, Calendar, TrendingUp, Plus, Zap, Target, Clock } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { CheckSquare, Star, Calendar, TrendingUp, Zap, Target, Clock } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import axios from 'axios';
 import { useStore } from '../store/useStore';
 import NexusOwl from '../components/common/NexusOwl';
 import RecommendationWidget from '../components/cognitive/RecommendationWidget';
 import BriefingCardEnhanced from '../components/BriefingCardEnhanced';
-import ActivityCapture from '../components/cognitive/ActivityCapture';
 import { API_URL } from '../config';
 import './Dashboard.css';
 
@@ -16,8 +15,6 @@ const Dashboard = ({ user }) => {
   const navigate = useNavigate();
   const [briefings, setBriefings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showActivityCapture, setShowActivityCapture] = useState(false);
-  const [showFabMenu, setShowFabMenu] = useState(false);
   const { favorites } = useStore();
 
   const getGreeting = () => {
@@ -198,86 +195,6 @@ const Dashboard = ({ user }) => {
           </div>
         )}
       </div>
-
-      {/* FAB Button with Menu */}
-      <div className="fab-container">
-        <AnimatePresence>
-          {showFabMenu && (
-            <motion.div 
-              className="fab-menu"
-              initial={{ opacity: 0, scale: 0.8, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            >
-              <button 
-                className="fab-menu-item"
-                onClick={() => {
-                  setShowActivityCapture(true);
-                  setShowFabMenu(false);
-                }}
-              >
-                <Zap size={20} />
-                <span>Log Activity</span>
-              </button>
-              <button 
-                className="fab-menu-item"
-                onClick={() => {
-                  navigate('/tasks');
-                  setShowFabMenu(false);
-                }}
-              >
-                <Target size={20} />
-                <span>View Tasks</span>
-              </button>
-              <button 
-                className="fab-menu-item"
-                onClick={() => {
-                  navigate('/calendar');
-                  setShowFabMenu(false);
-                }}
-              >
-                <Calendar size={20} />
-                <span>Calendar</span>
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        
-        <motion.button
-          className={`fab ${showFabMenu ? 'fab-active' : ''}`}
-          onClick={() => setShowFabMenu(!showFabMenu)}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          animate={{
-            rotate: showFabMenu ? 45 : 0,
-            boxShadow: showFabMenu 
-              ? '0 8px 32px rgba(59, 130, 246, 0.6)'
-              : [
-                  '0 8px 24px rgba(16, 185, 129, 0.4)',
-                  '0 8px 32px rgba(59, 130, 246, 0.6)',
-                  '0 8px 24px rgba(16, 185, 129, 0.4)'
-                ]
-          }}
-          transition={{
-            duration: showFabMenu ? 0.2 : 2,
-            repeat: showFabMenu ? 0 : Infinity,
-            ease: "easeInOut"
-          }}
-        >
-          <Plus size={24} />
-        </motion.button>
-      </div>
-
-      {/* Activity Capture Modal */}
-      <AnimatePresence>
-        {showActivityCapture && (
-          <ActivityCapture
-            userId={user}
-            onClose={() => setShowActivityCapture(false)}
-            onSubmit={() => setShowActivityCapture(false)}
-          />
-        )}
-      </AnimatePresence>
     </div>
   );
 };

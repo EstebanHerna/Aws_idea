@@ -6,6 +6,7 @@ import Sidebar from './components/common/Sidebar';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Tasks from './pages/Tasks';
+import Briefings from './pages/Briefings';
 import Analytics from './pages/Analytics';
 import CalendarPage from './pages/CalendarPage';
 import Settings from './pages/Settings';
@@ -97,6 +98,7 @@ function App() {
                   <Route path="/" element={<Navigate to="/dashboard" replace />} />
                   <Route path="/dashboard" element={<Dashboard user={user.userId} />} />
                   <Route path="/tasks" element={<Tasks user={user.userId} />} />
+                  <Route path="/briefings" element={<Briefings user={user.userId} />} />
                   <Route path="/analytics" element={<Analytics user={user.userId} />} />
                   <Route path="/calendar" element={<CalendarPage user={user.userId} />} />
                   <Route path="/settings" element={<Settings user={user.userId} />} />

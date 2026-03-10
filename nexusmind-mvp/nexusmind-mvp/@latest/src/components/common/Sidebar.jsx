@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, CheckSquare, Activity, Calendar, Settings, Menu, X, LogOut, Moon, Sun } from 'lucide-react';
+import { Home, CheckSquare, Activity, Calendar, Settings, Menu, X, LogOut, Moon, Sun, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import { useStore } from '../../store/useStore';
@@ -15,6 +15,7 @@ const Sidebar = ({ user, onLogout }) => {
   const navItems = [
     { path: '/dashboard', icon: Home, label: 'Dashboard' },
     { path: '/tasks', icon: CheckSquare, label: 'Tasks' },
+    { path: '/briefings', icon: FileText, label: 'Briefings' },
     { path: '/analytics', icon: Activity, label: 'Analytics' },
     { path: '/calendar', icon: Calendar, label: 'Calendar' },
     { path: '/settings', icon: Settings, label: 'Settings' }
@@ -78,7 +79,15 @@ const Sidebar = ({ user, onLogout }) => {
         {user && (
           <div className="sidebar-user">
             <div className="user-avatar-sidebar">
-              {user.charAt(0).toUpperCase()}
+              {localStorage.getItem('nexusmind-avatar') ? (
+                <img 
+                  src={localStorage.getItem('nexusmind-avatar')} 
+                  alt="Avatar" 
+                  className="avatar-image-sidebar" 
+                />
+              ) : (
+                user.charAt(0).toUpperCase()
+              )}
             </div>
             <div className="user-info">
               <span className="user-name-sidebar">{user}</span>

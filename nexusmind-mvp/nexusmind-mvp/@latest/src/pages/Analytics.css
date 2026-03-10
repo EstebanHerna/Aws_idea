@@ -125,6 +125,7 @@
   padding: 2rem;
   margin-bottom: 2rem;
   backdrop-filter: blur(10px);
+  min-height: 300px; /* Ensure minimum height */
 }
 
 .archetype-header {
@@ -145,23 +146,27 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  height: 100%;
 }
 
 .archetype-main {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 2rem;
-  align-items: center;
+  align-items: flex-start; /* Changed from center to flex-start */
+  min-height: 120px; /* Ensure minimum height for content */
 }
 
 .archetype-owl {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 100px; /* Ensure owl has space */
 }
 
 .archetype-info {
   flex: 1;
+  min-width: 0; /* Allow text to wrap properly */
 }
 
 .archetype-info h3 {
@@ -172,6 +177,7 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  line-height: 1.2;
 }
 
 .confidence-bar {
@@ -206,6 +212,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  flex: 1; /* Take remaining space */
 }
 
 .insights-list li {
@@ -213,6 +220,7 @@
   align-items: flex-start;
   gap: 0.75rem;
   color: var(--text-primary);
+  line-height: 1.5;
 }
 
 .insights-list li svg {

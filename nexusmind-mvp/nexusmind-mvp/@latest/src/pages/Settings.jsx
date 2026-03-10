@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, Bell, Download, Upload, Trash2, User, Zap, Save } from 'lucide-react';
+import { Moon, Sun, Bell, Download, Upload, Trash2, User, Zap, Save, Camera } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { useStore } from '../store/useStore';
@@ -9,6 +9,7 @@ import './Settings.css';
 const Settings = ({ user }) => {
   const { theme, toggleTheme } = useStore();
   const [activeTab, setActiveTab] = useState('appearance');
+  const [avatarUrl, setAvatarUrl] = useState(localStorage.getItem('nexusmind-avatar') || '');
   const [settings, setSettings] = useState({
     // Appearance
     theme: theme,
@@ -47,7 +48,36 @@ const Settings = ({ user }) => {
   const handleSave = () => {
     // Save settings to localStorage
     localStorage.setItem('nexusmind_settings', JSON.stringify(settings));
+    if (avatarUrl) {
+      localStorage.setItem('nexusmind-avatar', avatarUrl);
+    }
     toast.success('Settings saved successfully! ✅');
+  };
+
+  const handleAvatarChange = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const imageUrl = event.target.result;
+          setAvatarUrl(imageUrl);
+          localStorage.setItem('nexusmind-avatar', imageUrl);
+          toast.success('Avatar updated! 📸');
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    input.click();
+  };
+
+  const removeAvatar = () => {
+    setAvatarUrl('');
+    localStorage.removeItem('nexusmind-avatar');
+    toast.success('Avatar removed! 🗑️');
   };
 
   const handleExportData = () => {
@@ -273,9 +303,23 @@ const Settings = ({ user }) => {
 
               <div className="profile-avatar">
                 <div className="avatar-circle">
-                  {user.charAt(0).toUpperCase()}
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt="Avatar" className="avatar-image" />
+                  ) : (
+                    user.charAt(0).toUpperCase()
+                  )}
                 </div>
-                <button className="btn-secondary">Change Avatar</button>
+                <div className="avatar-actions">
+                  <button className="btn-secondary" onClick={handleAvatarChange}>
+                    <Camera size={16} />
+                    Change Avatar
+                  </button>
+                  {avatarUrl && (
+                    <button className="btn-danger-outline" onClick={removeAvatar}>
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="form-group">
