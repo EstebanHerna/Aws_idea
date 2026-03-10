@@ -300,7 +300,7 @@ A long-term vision is to build a **context graph of organizational knowledge**, 
 
 ## Demo Video
 
-*(Embed a video shorter than 5 minutes demonstrating the workflow of NexusMind.)*
+https://youtu.be/JQTDb6yfUEw
 
 Example flow to demonstrate:
 
@@ -311,7 +311,7 @@ Example flow to demonstrate:
 
 ---
 
-# What I Learned
+# Conclution
 
 NexusMind explores a fundamental question:
 
