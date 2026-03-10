@@ -47,6 +47,56 @@ export const useStore = create((set, get) => ({
   isCommandPaletteOpen: false,
   toggleCommandPalette: () => set((state) => ({ isCommandPaletteOpen: !state.isCommandPaletteOpen })),
 
+  // Task Timer
+  activeTimer: null, // { briefingId, startTime, elapsed }
+  startTimer: (briefingId) => set({
+    activeTimer: {
+      briefingId,
+      startTime: Date.now(),
+      elapsed: 0
+    }
+  }),
+  stopTimer: () => {
+    const { activeTimer } = get();
+    if (activeTimer) {
+      const totalTime = Math.floor((Date.now() - activeTimer.startTime + activeTimer.elapsed) / 1000);
+      set({ activeTimer: null });
+      return totalTime; // Return total seconds
+    }
+    return 0;
+  },
+  pauseTimer: () => set((state) => {
+    if (state.activeTimer) {
+      return {
+        activeTimer: {
+          ...state.activeTimer,
+          elapsed: state.activeTimer.elapsed + (Date.now() - state.activeTimer.startTime),
+          startTime: null
+        }
+      };
+    }
+    return state;
+  }),
+  resumeTimer: () => set((state) => {
+    if (state.activeTimer && !state.activeTimer.startTime) {
+      return {
+        activeTimer: {
+          ...state.activeTimer,
+          startTime: Date.now()
+        }
+      };
+    }
+    return state;
+  }),
+  getTimerElapsed: () => {
+    const { activeTimer } = get();
+    if (!activeTimer) return 0;
+    if (activeTimer.startTime) {
+      return Math.floor((Date.now() - activeTimer.startTime + activeTimer.elapsed) / 1000);
+    }
+    return Math.floor(activeTimer.elapsed / 1000);
+  },
+
   // Filtered briefings
   getFilteredBriefings: () => {
     const { briefings, searchQuery, sortBy, filterTag, favorites } = get();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, Bell, Download, Upload, Trash2, User, Mail, Calendar, Zap, Save } from 'lucide-react';
+import { Moon, Sun, Bell, Download, Upload, Trash2, User, Zap, Save } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { useStore } from '../store/useStore';
@@ -40,7 +40,8 @@ const Settings = ({ user }) => {
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'profile', label: 'Profile', icon: User },
     { id: 'preferences', label: 'Preferences', icon: Zap },
-    { id: 'data', label: 'Data & Privacy', icon: Download }
+    { id: 'data', label: 'Data & Privacy', icon: Download },
+    { id: 'about', label: 'About', icon: Zap }
   ];
 
   const handleSave = () => {
@@ -444,6 +445,70 @@ const Settings = ({ user }) => {
                   <li>No data is shared with third parties</li>
                   <li>You can export or delete your data anytime</li>
                 </ul>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === 'about' && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="settings-section"
+            >
+              <h2>About NexusMind</h2>
+              <p className="section-description">AI-Powered Cognitive Load Balancer</p>
+
+              <div className="about-card">
+                <div className="about-logo">
+                  <NexusOwl state="focused" size="xlarge" />
+                </div>
+                <div className="about-info">
+                  <h3>NexusMind v1.0.0</h3>
+                  <p>Your intelligent productivity companion powered by AWS AI</p>
+                </div>
+              </div>
+
+              <div className="about-features">
+                <h3>Key Features</h3>
+                <div className="features-grid">
+                  <div className="feature-card">
+                    <span className="feature-icon">🧠</span>
+                    <h4>Cognitive Profiling</h4>
+                    <p>AI analyzes your work patterns</p>
+                  </div>
+                  <div className="feature-card">
+                    <span className="feature-icon">📊</span>
+                    <h4>Real-time Analytics</h4>
+                    <p>Track productivity metrics</p>
+                  </div>
+                  <div className="feature-card">
+                    <span className="feature-icon">⚡</span>
+                    <h4>Smart Recommendations</h4>
+                    <p>Personalized task suggestions</p>
+                  </div>
+                  <div className="feature-card">
+                    <span className="feature-icon">🎯</span>
+                    <h4>Peak Performance</h4>
+                    <p>Identify your best hours</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="about-tech">
+                <h3>Built With</h3>
+                <div className="tech-stack">
+                  <span className="tech-badge">React</span>
+                  <span className="tech-badge">AWS Lambda</span>
+                  <span className="tech-badge">DynamoDB</span>
+                  <span className="tech-badge">API Gateway</span>
+                  <span className="tech-badge">Framer Motion</span>
+                  <span className="tech-badge">Recharts</span>
+                </div>
+              </div>
+
+              <div className="about-footer">
+                <p>Made with ❤️ for the AWS AI League</p>
+                <p className="version-info">© 2024 NexusMind. All rights reserved.</p>
               </div>
             </motion.div>
           )}

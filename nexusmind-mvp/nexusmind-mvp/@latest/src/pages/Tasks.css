@@ -18,6 +18,136 @@
   }
 }
 
+/* Bulk Actions */
+.bulk-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(10px);
+}
+
+.btn-bulk-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-bulk-toggle:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--primary-color);
+}
+
+.btn-bulk-toggle.active {
+  background: var(--primary-gradient);
+  color: white;
+  border-color: transparent;
+}
+
+.bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.btn-bulk-select {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-bulk-select:hover {
+  background: var(--glass-bg-hover);
+  color: var(--text-primary);
+}
+
+.bulk-count {
+  padding: 0.5rem 1rem;
+  background: rgba(59, 130, 246, 0.1);
+  border-radius: 8px;
+  color: var(--primary-color);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.btn-bulk-action {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+}
+
+.btn-bulk-action.btn-export {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+.btn-bulk-action.btn-export:hover {
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.btn-bulk-action.btn-delete {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.btn-bulk-action.btn-delete:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.briefing-wrapper {
+  position: relative;
+}
+
+.briefing-wrapper.bulk-mode {
+  padding-left: 3rem;
+}
+
+.bulk-checkbox {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  cursor: pointer;
+}
+
+.bulk-checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+}
+
+.briefing-wrapper.selected .briefing-card-enhanced {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--primary-color);
+}
+
 @media (max-width: 768px) {
   .page-header {
     flex-direction: column;
@@ -33,5 +163,18 @@
   .header-actions button {
     flex: 1;
     min-width: 120px;
+  }
+
+  .bulk-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bulk-actions {
+    flex-wrap: wrap;
+  }
+
+  .briefing-wrapper.bulk-mode {
+    padding-left: 2.5rem;
   }
 }

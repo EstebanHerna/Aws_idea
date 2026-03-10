@@ -13,7 +13,7 @@ const Sidebar = ({ user, onLogout }) => {
   const { theme, toggleTheme } = useStore();
 
   const navItems = [
-    { path: '/', icon: Home, label: 'Dashboard', exact: true },
+    { path: '/dashboard', icon: Home, label: 'Dashboard' },
     { path: '/tasks', icon: CheckSquare, label: 'Tasks' },
     { path: '/analytics', icon: Activity, label: 'Analytics' },
     { path: '/calendar', icon: Calendar, label: 'Calendar' },
@@ -22,7 +22,7 @@ const Sidebar = ({ user, onLogout }) => {
 
   const handleLogoClick = () => {
     setOwlState('celebrating');
-    navigate('/');
+    navigate('/dashboard');
     setTimeout(() => setOwlState('focused'), 1200);
   };
 
@@ -65,9 +65,11 @@ const Sidebar = ({ user, onLogout }) => {
 
         {/* Logo Section */}
         <div className="sidebar-logo" onClick={handleLogoClick}>
-          <NexusOwl state={owlState} size="medium" />
+          <div className="logo-icon-wrapper">
+            <NexusOwl state={owlState} size="medium" />
+          </div>
           <div className="logo-text">
-            <h1>NexusMind</h1>
+            <h1 className="logo-gradient">NexusMind</h1>
             <p className="tagline">Cognitive Load Balancer</p>
           </div>
         </div>

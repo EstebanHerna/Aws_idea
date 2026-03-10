@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useStore } from '../../store/useStore';
 import './NexusOwl.css';
 
-const NexusOwl = ({ state = 'focused', size = 'medium', className = '' }) => {
+const NexusOwl = ({ state = 'focused', size = 'medium', className = '', onClick }) => {
   const { theme } = useStore();
   
   // Si el tema es claro, el búho se duerme
@@ -49,6 +49,23 @@ const NexusOwl = ({ state = 'focused', size = 'medium', className = '' }) => {
         repeat: Infinity,
         ease: "easeInOut"
       }
+    },
+    excited: {
+      y: [0, -10, 0],
+      scale: [1, 1.1, 1],
+      transition: {
+        duration: 0.5,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }
+    },
+    working: {
+      rotate: [0, -3, 3, 0],
+      transition: {
+        duration: 1,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }
     }
   };
 
@@ -57,7 +74,10 @@ const NexusOwl = ({ state = 'focused', size = 'medium', className = '' }) => {
       className={`nexus-owl ${className}`}
       variants={variants}
       animate={actualState}
-      style={{ width: dimension, height: dimension }}
+      style={{ width: dimension, height: dimension, cursor: onClick ? 'pointer' : 'default' }}
+      onClick={onClick}
+      whileHover={onClick ? { scale: 1.1 } : {}}
+      whileTap={onClick ? { scale: 0.95 } : {}}
     >
       <svg
         viewBox="0 0 100 100"

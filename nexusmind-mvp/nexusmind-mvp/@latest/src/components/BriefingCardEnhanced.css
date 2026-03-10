@@ -105,11 +105,15 @@
   font-size: 14px;
   line-height: 1.6;
   color: var(--text-secondary);
-  margin: 0;
+  margin: 0 0 12px 0;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.card-timer {
+  margin-top: 12px;
 }
 
 .card-footer-enhanced {

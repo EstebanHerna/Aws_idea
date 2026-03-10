@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckSquare, Star, Calendar, TrendingUp, Plus } from 'lucide-react';
+import { CheckSquare, Star, Calendar, TrendingUp, Plus, Zap, Target, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import axios from 'axios';
@@ -17,7 +17,23 @@ const Dashboard = ({ user }) => {
   const [briefings, setBriefings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showActivityCapture, setShowActivityCapture] = useState(false);
+  const [showFabMenu, setShowFabMenu] = useState(false);
   const { favorites } = useStore();
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
+
+  const getCurrentTime = () => {
+    return new Date().toLocaleTimeString('en-US', { 
+      hour: 'numeric', 
+      minute: '2-digit',
+      hour12: true 
+    });
+  };
 
   useEffect(() => {
     fetchBriefings();
@@ -75,9 +91,51 @@ const Dashboard = ({ user }) => {
 
   return (
     <div className="page-container dashboard">
+      {/* Hero Section */}
+      <motion.div 
+        className="hero-section"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <div className="hero-content">
+          <h1 className="hero-greeting">{getGreeting()}, {user}!</h1>
+          <p className="hero-time">{getCurrentTime()}</p>
+        </div>
+        <div className="hero-owl">
+          <NexusOwl state="focused" size="large" />
+        </div>
+      </motion.div>
+
+      {/* Right Now Widget */}
+      <motion.div 
+        className="right-now-widget"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+      >
+        <div className="widget-header">
+          <Zap size={20} />
+          <h3>Right Now</h3>
+        </div>
+        <div className="widget-content">
+          <div className="current-focus">
+            <Target size={18} />
+            <span>Focus Mode: Deep Work</span>
+          </div>
+          <div className="current-time-block">
+            <Clock size={18} />
+            <span>Peak Performance Hours (9-11 AM)</span>
+          </div>
+          <button className="btn-widget" onClick={() => navigate('/analytics')}>
+            View Full Analytics →
+          </button>
+        </div>
+      </motion.div>
+
       <div className="page-header">
-        <h1 className="page-title">Dashboard</h1>
-        <p className="page-subtitle">Welcome back, {user}! Here's your overview.</p>
+        <div>
+          <h2 className="page-title">Overview</h2>
+          <p className="page-subtitle">Your productivity at a glance</p>
+        </div>
       </div>
 
       {/* Stats Bar */}
@@ -141,27 +199,74 @@ const Dashboard = ({ user }) => {
         )}
       </div>
 
-      {/* FAB Button */}
-      <motion.button
-        className="fab"
-        onClick={() => setShowActivityCapture(true)}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        animate={{
-          boxShadow: [
-            '0 8px 24px rgba(16, 185, 129, 0.4)',
-            '0 8px 32px rgba(59, 130, 246, 0.6)',
-            '0 8px 24px rgba(16, 185, 129, 0.4)'
-          ]
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      >
-        <Plus size={24} />
-      </motion.button>
+      {/* FAB Button with Menu */}
+      <div className="fab-container">
+        <AnimatePresence>
+          {showFabMenu && (
+            <motion.div 
+              className="fab-menu"
+              initial={{ opacity: 0, scale: 0.8, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            >
+              <button 
+                className="fab-menu-item"
+                onClick={() => {
+                  setShowActivityCapture(true);
+                  setShowFabMenu(false);
+                }}
+              >
+                <Zap size={20} />
+                <span>Log Activity</span>
+              </button>
+              <button 
+                className="fab-menu-item"
+                onClick={() => {
+                  navigate('/tasks');
+                  setShowFabMenu(false);
+                }}
+              >
+                <Target size={20} />
+                <span>View Tasks</span>
+              </button>
+              <button 
+                className="fab-menu-item"
+                onClick={() => {
+                  navigate('/calendar');
+                  setShowFabMenu(false);
+                }}
+              >
+                <Calendar size={20} />
+                <span>Calendar</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        
+        <motion.button
+          className={`fab ${showFabMenu ? 'fab-active' : ''}`}
+          onClick={() => setShowFabMenu(!showFabMenu)}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          animate={{
+            rotate: showFabMenu ? 45 : 0,
+            boxShadow: showFabMenu 
+              ? '0 8px 32px rgba(59, 130, 246, 0.6)'
+              : [
+                  '0 8px 24px rgba(16, 185, 129, 0.4)',
+                  '0 8px 32px rgba(59, 130, 246, 0.6)',
+                  '0 8px 24px rgba(16, 185, 129, 0.4)'
+                ]
+          }}
+          transition={{
+            duration: showFabMenu ? 0.2 : 2,
+            repeat: showFabMenu ? 0 : Infinity,
+            ease: "easeInOut"
+          }}
+        >
+          <Plus size={24} />
+        </motion.button>
+      </div>
 
       {/* Activity Capture Modal */}
       <AnimatePresence>

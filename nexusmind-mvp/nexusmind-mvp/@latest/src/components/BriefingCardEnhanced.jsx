@@ -2,6 +2,7 @@ import { Star, Download, Share2, Eye, Calendar, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useStore } from '../store/useStore';
 import { exportBriefingAsPDF } from '../utils/exportPDF';
+import TaskTimer from './TaskTimer';
 import toast from 'react-hot-toast';
 import './BriefingCardEnhanced.css';
 
@@ -99,6 +100,13 @@ function BriefingCardEnhanced({ briefing, index }) {
         <p className="briefing-preview">
           {briefing.briefing?.substring(0, 200)}...
         </p>
+        
+        <div className="card-timer">
+          <TaskTimer 
+            briefingId={briefingId} 
+            briefingTitle={briefing.meetingTitle}
+          />
+        </div>
       </div>
 
       <div className="card-footer-enhanced">

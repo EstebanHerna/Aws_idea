@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, RefreshCw, Sparkles, Star } from 'lucide-react';
+import { Plus, RefreshCw, Sparkles, Star, CheckSquare, Trash2, Download } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import axios from 'axios';
@@ -20,6 +20,8 @@ const Tasks = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [showActivityCapture, setShowActivityCapture] = useState(false);
+  const [bulkMode, setBulkMode] = useState(false);
+  const [selectedTasks, setSelectedTasks] = useState([]);
   
   const { 
     setBriefings, 
@@ -74,6 +76,44 @@ const Tasks = ({ user }) => {
     }
   };
 
+  const toggleTaskSelection = (briefingId) => {
+    setSelectedTasks(prev => 
+      prev.includes(briefingId) 
+        ? prev.filter(id => id !== briefingId)
+        : [...prev, briefingId]
+    );
+  };
+
+  const selectAllTasks = () => {
+    if (selectedTasks.length === filteredBriefings.length) {
+      setSelectedTasks([]);
+    } else {
+      setSelectedTasks(filteredBriefings.map(b => b.createAt || b.createdAt));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedTasks.length === 0) return;
+    
+    if (!confirm(`Delete ${selectedTasks.length} tasks?`)) return;
+    
+    try {
+      // In a real app, you'd call the API to delete
+      toast.success(`${selectedTasks.length} tasks deleted`);
+      setSelectedTasks([]);
+      setBulkMode(false);
+      await fetchBriefings();
+    } catch (error) {
+      toast.error('Failed to delete tasks');
+    }
+  };
+
+  const handleBulkExport = () => {
+    if (selectedTasks.length === 0) return;
+    toast.success(`Exporting ${selectedTasks.length} tasks...`);
+    // Export logic would go here
+  };
+
   const filteredBriefings = getFilteredBriefings();
 
   return (
@@ -116,6 +156,51 @@ const Tasks = ({ user }) => {
         <>
           <StatsBar briefings={filteredBriefings} />
           <FilterBar />
+          
+          {/* Bulk Actions Bar */}
+          <div className="bulk-actions-bar">
+            <button 
+              className={`btn-bulk-toggle ${bulkMode ? 'active' : ''}`}
+              onClick={() => {
+                setBulkMode(!bulkMode);
+                setSelectedTasks([]);
+              }}
+            >
+              <CheckSquare size={18} />
+              {bulkMode ? 'Cancel' : 'Select Multiple'}
+            </button>
+            
+            {bulkMode && (
+              <div className="bulk-actions">
+                <button 
+                  className="btn-bulk-select"
+                  onClick={selectAllTasks}
+                >
+                  {selectedTasks.length === filteredBriefings.length ? 'Deselect All' : 'Select All'}
+                </button>
+                
+                {selectedTasks.length > 0 && (
+                  <>
+                    <span className="bulk-count">{selectedTasks.length} selected</span>
+                    <button 
+                      className="btn-bulk-action btn-export"
+                      onClick={handleBulkExport}
+                    >
+                      <Download size={16} />
+                      Export
+                    </button>
+                    <button 
+                      className="btn-bulk-action btn-delete"
+                      onClick={handleBulkDelete}
+                    >
+                      <Trash2 size={16} />
+                      Delete
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </>
       )}
 
@@ -154,13 +239,37 @@ const Tasks = ({ user }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            {filteredBriefings.map((briefing, index) => (
-              <BriefingCardEnhanced
-                key={briefing.createAt || index}
-                briefing={briefing}
-                index={index}
-              />
-            ))}
+            {filteredBriefings.map((briefing, index) => {
+              const briefingId = briefing.createAt || briefing.createdAt;
+              const isSelected = selectedTasks.includes(briefingId);
+              
+              return (
+                <div 
+                  key={briefingId}
+                  className={`briefing-wrapper ${bulkMode ? 'bulk-mode' : ''} ${isSelected ? 'selected' : ''}`}
+                >
+                  {bulkMode && (
+                    <div 
+                      className="bulk-checkbox"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleTaskSelection(briefingId);
+                      }}
+                    >
+                      <input 
+                        type="checkbox" 
+                        checked={isSelected}
+                        onChange={() => {}}
+                      />
+                    </div>
+                  )}
+                  <BriefingCardEnhanced
+                    briefing={briefing}
+                    index={index}
+                  />
+                </div>
+              );
+            })}
           </motion.div>
         )}
       </AnimatePresence>
