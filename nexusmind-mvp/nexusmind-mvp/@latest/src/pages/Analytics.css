@@ -1,5 +1,6 @@
 .analytics-page {
   min-height: 100vh;
+  padding-bottom: 4rem; /* Added extra padding at bottom */
 }
 
 .period-selector {
@@ -125,7 +126,7 @@
   padding: 2rem;
   margin-bottom: 2rem;
   backdrop-filter: blur(10px);
-  min-height: 300px; /* Ensure minimum height */
+  min-height: 350px; /* Increased minimum height */
 }
 
 .archetype-header {
@@ -153,20 +154,20 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 2rem;
-  align-items: flex-start; /* Changed from center to flex-start */
-  min-height: 120px; /* Ensure minimum height for content */
+  align-items: flex-start;
+  min-height: 140px; /* Increased minimum height */
 }
 
 .archetype-owl {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 100px; /* Ensure owl has space */
+  min-width: 120px; /* Increased width */
 }
 
 .archetype-info {
   flex: 1;
-  min-width: 0; /* Allow text to wrap properly */
+  min-width: 0;
 }
 
 .archetype-info h3 {
@@ -177,7 +178,8 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  line-height: 1.2;
+  line-height: 1.3;
+  word-wrap: break-word;
 }
 
 .confidence-bar {
@@ -210,6 +212,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-height: 120px; /* Added minimum height */
 }
 
 .insights-container h4 {
@@ -228,7 +231,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  flex: 1; /* Take remaining space */
+  flex: 1;
 }
 
 .insights-list li {
@@ -236,7 +239,8 @@
   align-items: flex-start;
   gap: 0.75rem;
   color: var(--text-primary);
-  line-height: 1.5;
+  line-height: 1.6;
+  font-size: 0.875rem;
 }
 
 .insights-list li svg {
@@ -538,6 +542,10 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+  .analytics-page {
+    padding-bottom: 6rem; /* Extra padding for mobile */
+  }
+
   .productivity-score-card .score-content {
     grid-template-columns: 1fr;
     text-align: center;
@@ -552,14 +560,28 @@
     justify-content: center;
   }
 
+  .archetype-card {
+    min-height: auto; /* Allow natural height on mobile */
+    padding: 1.5rem;
+  }
+
   .archetype-main {
     grid-template-columns: 1fr;
     text-align: center;
+    gap: 1.5rem;
+  }
+
+  .archetype-owl {
+    margin: 0 auto;
   }
 
   .archetype-content {
     grid-template-columns: 1fr;
     text-align: center;
+  }
+
+  .insights-container {
+    text-align: left;
   }
 
   .metrics-grid {

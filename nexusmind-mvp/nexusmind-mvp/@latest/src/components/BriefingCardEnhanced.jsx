@@ -1,4 +1,4 @@
-import { Star, Download, Share2, Eye, Calendar, Clock } from 'lucide-react';
+import { Download, Share2, Eye, Calendar, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useStore } from '../store/useStore';
 import { exportBriefingAsPDF } from '../utils/exportPDF';
@@ -7,9 +7,8 @@ import toast from 'react-hot-toast';
 import './BriefingCardEnhanced.css';
 
 function BriefingCardEnhanced({ briefing, index }) {
-  const { favorites, toggleFavorite, setSelectedBriefing } = useStore();
+  const { setSelectedBriefing } = useStore();
   const briefingId = briefing.createAt || briefing.createdAt;
-  const isFavorite = favorites.includes(briefingId);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
@@ -54,10 +53,7 @@ function BriefingCardEnhanced({ briefing, index }) {
 
   const handleFavorite = (e) => {
     e.stopPropagation();
-    toggleFavorite(briefingId);
-    toast.success(isFavorite ? 'Removed from favorites' : 'Added to favorites', {
-      icon: isFavorite ? '💔' : '⭐'
-    });
+    // Favorites functionality removed for briefings
   };
 
   return (
@@ -85,15 +81,6 @@ function BriefingCardEnhanced({ briefing, index }) {
             </span>
           </div>
         </div>
-        
-        <motion.button
-          className={`favorite-btn ${isFavorite ? 'active' : ''}`}
-          onClick={handleFavorite}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-        >
-          <Star size={18} fill={isFavorite ? 'currentColor' : 'none'} />
-        </motion.button>
       </div>
 
       <div className="card-body-enhanced">
