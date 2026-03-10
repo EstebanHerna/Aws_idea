@@ -269,7 +269,8 @@ input:checked + .toggle-slider:before {
   -moz-appearance: none;
 }
 
-.form-group select {
+.form-group select,
+.dark-compatible-select {
   background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right 1rem center;
@@ -278,18 +279,31 @@ input:checked + .toggle-slider:before {
   cursor: pointer;
 }
 
+[data-theme="dark"] .form-group select,
+[data-theme="dark"] .dark-compatible-select {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+}
+
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.dark-compatible-select:focus {
   outline: none;
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
   background: var(--glass-bg);
 }
 
-.form-group select option {
+.form-group select option,
+.dark-compatible-select option {
   background: var(--card-bg);
   color: var(--text-primary);
   padding: 0.5rem;
+}
+
+[data-theme="dark"] .form-group select option,
+[data-theme="dark"] .dark-compatible-select option {
+  background: #1f2937;
+  color: #ffffff;
 }
 
 .form-group small {

@@ -205,6 +205,22 @@
   transition: width 0.5s ease;
 }
 
+.insights-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.insights-container h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-primary);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
 .insights-list {
   list-style: none;
   padding: 0;

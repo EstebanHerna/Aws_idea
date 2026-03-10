@@ -10,7 +10,6 @@ import BriefingCardEnhanced from '../components/BriefingCardEnhanced';
 import BriefingModal from '../components/BriefingModal';
 import SkeletonLoader from '../components/SkeletonLoader';
 import EmptyState from '../components/EmptyState';
-import StatsBar from '../components/StatsBar';
 import NexusOwl from '../components/common/NexusOwl';
 import { API_URL } from '../config';
 import './Briefings.css';
@@ -143,7 +142,6 @@ const Briefings = ({ user }) => {
 
       {!loading && filteredBriefings.length > 0 && (
         <>
-          <StatsBar briefings={filteredBriefings} />
           <FilterBar />
           
           {/* Bulk Actions Bar */}

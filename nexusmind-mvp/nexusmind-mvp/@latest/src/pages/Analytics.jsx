@@ -185,14 +185,17 @@ const Analytics = ({ user }) => {
               </div>
             </div>
           </div>
-          <ul className="insights-list">
-            {archetype.insights.map((insight, index) => (
-              <li key={index}>
-                <Zap size={16} />
-                <span>{insight}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="insights-container">
+            <h4>Key Insights</h4>
+            <ul className="insights-list">
+              {archetype.insights.map((insight, index) => (
+                <li key={index}>
+                  <Zap size={16} />
+                  <span>{insight}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </motion.div>
 

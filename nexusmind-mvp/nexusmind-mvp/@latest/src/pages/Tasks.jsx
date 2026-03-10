@@ -1,19 +1,39 @@
 import { useState, useEffect } from 'react';
-import { Plus, Clock, Play, Pause, Square, Calendar, Zap } from 'lucide-react';
+import { Plus, Star, Calendar, Clock, Play, Pause, Square, Search, MoreVertical } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import axios from 'axios';
 import NexusOwl from '../components/common/NexusOwl';
+import DifficultySelector from '../components/DifficultySelector';
+import CategorySelector from '../components/CategorySelector';
 import { API_URL } from '../config';
 import './Tasks.css';
 
 const Tasks = ({ user }) => {
-  const [activeTab, setActiveTab] = useState('log'); // 'log' or 'create'
+  const [tasks, setTasks] = useState([]);
   const [completedTasks, setCompletedTasks] = useState([]);
-  const [futureTasks, setFutureTasks] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showLogModal, setShowLogModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterDifficulty, setFilterDifficulty] = useState('all');
+  const [sortBy, setSortBy] = useState('priority'); // priority, difficulty, date, favorites
+  const [favorites, setFavorites] = useState(new Set());
 
-  // Log Activity Form State
+  // Timer state
+  const [activeTimer, setActiveTimer] = useState(null);
+  const [timerSeconds, setTimerSeconds] = useState(0);
+  const [timerRunning, setTimerRunning] = useState(false);
+
+  // Create task form
+  const [createForm, setCreateForm] = useState({
+    activity: '',
+    difficulty: 3,
+    category: 'DEEP_FOCUS',
+    estimatedDuration: 60
+  });
+
+  // Log activity form
   const [logForm, setLogForm] = useState({
     activity: '',
     weight: 3,
@@ -22,24 +42,15 @@ const Tasks = ({ user }) => {
     endTime: ''
   });
 
-  // Create Future Task Form State
-  const [createForm, setCreateForm] = useState({
-    activity: '',
-    difficulty: 3,
-    category: 'DEEP_FOCUS',
-    estimatedDuration: 60
-  });
-
-  // Timer State for Future Tasks
-  const [activeTimer, setActiveTimer] = useState(null);
-  const [timerSeconds, setTimerSeconds] = useState(0);
-  const [timerRunning, setTimerRunning] = useState(false);
-
   useEffect(() => {
     fetchTasks();
+    const savedFavorites = localStorage.getItem('task-favorites');
+    if (savedFavorites) {
+      setFavorites(new Set(JSON.parse(savedFavorites)));
+    }
   }, [user]);
 
-  // Timer Effect
+  // Timer effect
   useEffect(() => {
     let interval;
     if (timerRunning && activeTimer) {
@@ -53,17 +64,54 @@ const Tasks = ({ user }) => {
   const fetchTasks = async () => {
     try {
       setLoading(true);
-      // Fetch completed tasks (logged activities)
+      // Fetch future tasks
+      const tasksResponse = await axios.get(`${API_URL}/tasks?userId=${user}`);
+      setTasks(tasksResponse.data.tasks || []);
+      
+      // Fetch completed tasks
       const completedResponse = await axios.get(`${API_URL}/activities?userId=${user}`);
       setCompletedTasks(completedResponse.data.activities || []);
-      
-      // Fetch future tasks
-      const futureResponse = await axios.get(`${API_URL}/tasks?userId=${user}`);
-      setFutureTasks(futureResponse.data.tasks || []);
     } catch (error) {
       console.error('Error fetching tasks:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCreateTask = async (e) => {
+    e.preventDefault();
+    
+    if (!createForm.activity) {
+      toast.error('Please enter a task name');
+      return;
+    }
+
+    try {
+      const taskData = {
+        id: Date.now().toString(),
+        userId: user,
+        activity: createForm.activity,
+        difficulty: createForm.difficulty,
+        category: createForm.category,
+        estimatedDuration: createForm.estimatedDuration,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        assignedTime: new Date(Date.now() + Math.random() * 86400000).toISOString() // Random time within 24h
+      };
+
+      setTasks(prev => [...prev, taskData]);
+      toast.success(`Task scheduled! 🎯`);
+      
+      setCreateForm({
+        activity: '',
+        difficulty: 3,
+        category: 'DEEP_FOCUS',
+        estimatedDuration: 60
+      });
+      setShowCreateModal(false);
+    } catch (error) {
+      console.error('Error creating task:', error);
+      toast.error('Failed to create task ❌');
     }
   };
 
@@ -77,6 +125,7 @@ const Tasks = ({ user }) => {
 
     try {
       const activityData = {
+        id: Date.now().toString(),
         userId: user,
         activity: logForm.activity,
         weight: logForm.weight,
@@ -87,10 +136,9 @@ const Tasks = ({ user }) => {
         timestamp: new Date().toISOString()
       };
 
-      await axios.post(`${API_URL}/activities`, activityData);
+      setCompletedTasks(prev => [activityData, ...prev]);
       toast.success('Activity logged successfully! ✅');
       
-      // Reset form
       setLogForm({
         activity: '',
         weight: 3,
@@ -98,52 +146,22 @@ const Tasks = ({ user }) => {
         startTime: '',
         endTime: ''
       });
-      
-      fetchTasks();
+      setShowLogModal(false);
     } catch (error) {
       console.error('Error logging activity:', error);
       toast.error('Failed to log activity ❌');
     }
   };
 
-  const handleCreateTask = async (e) => {
-    e.preventDefault();
-    
-    if (!createForm.activity) {
-      toast.error('Please enter an activity');
-      return;
+  const toggleFavorite = (taskId) => {
+    const newFavorites = new Set(favorites);
+    if (newFavorites.has(taskId)) {
+      newFavorites.delete(taskId);
+    } else {
+      newFavorites.add(taskId);
     }
-
-    try {
-      const taskData = {
-        userId: user,
-        activity: createForm.activity,
-        difficulty: createForm.difficulty,
-        category: createForm.category,
-        estimatedDuration: createForm.estimatedDuration,
-        status: 'pending',
-        createdAt: new Date().toISOString()
-      };
-
-      // AI assigns optimal time based on user habits
-      const response = await axios.post(`${API_URL}/tasks/assign`, taskData);
-      const assignedTime = response.data.assignedTime;
-      
-      toast.success(`Task scheduled for ${new Date(assignedTime).toLocaleTimeString()}! 🎯`);
-      
-      // Reset form
-      setCreateForm({
-        activity: '',
-        difficulty: 3,
-        category: 'DEEP_FOCUS',
-        estimatedDuration: 60
-      });
-      
-      fetchTasks();
-    } catch (error) {
-      console.error('Error creating task:', error);
-      toast.error('Failed to create task ❌');
-    }
+    setFavorites(newFavorites);
+    localStorage.setItem('task-favorites', JSON.stringify([...newFavorites]));
   };
 
   const startTimer = (taskId) => {
@@ -167,30 +185,25 @@ const Tasks = ({ user }) => {
     setTimerRunning(false);
     
     const duration = timerSeconds;
-    const task = futureTasks.find(t => t.id === taskId);
+    const task = tasks.find(t => t.id === taskId);
     
     if (task) {
-      try {
-        // Log the completed task with actual duration
-        await axios.post(`${API_URL}/activities`, {
-          userId: user,
-          activity: task.activity,
-          weight: task.difficulty,
-          category: task.category,
-          startTime: new Date(Date.now() - duration * 1000).toISOString(),
-          endTime: new Date().toISOString(),
-          duration: duration,
-          timestamp: new Date().toISOString()
-        });
-        
-        // Mark task as completed
-        await axios.patch(`${API_URL}/tasks/${taskId}`, { status: 'completed' });
-        
-        toast.success(`Task completed in ${formatTime(duration)}! 🎉`);
-        fetchTasks();
-      } catch (error) {
-        toast.error('Failed to complete task');
-      }
+      const completedActivity = {
+        id: Date.now().toString(),
+        userId: user,
+        activity: task.activity,
+        weight: task.difficulty,
+        category: task.category,
+        startTime: new Date(Date.now() - duration * 1000).toISOString(),
+        endTime: new Date().toISOString(),
+        duration: Math.floor(duration / 60), // Convert to minutes
+        timestamp: new Date().toISOString()
+      };
+      
+      setCompletedTasks(prev => [completedActivity, ...prev]);
+      setTasks(prev => prev.filter(t => t.id !== taskId));
+      
+      toast.success(`Task completed in ${formatTime(duration)}! 🎉`);
     }
     
     setActiveTimer(null);
@@ -214,303 +227,453 @@ const Tasks = ({ user }) => {
     return `${mins}m ${secs}s`;
   };
 
-  const categories = [
-    { value: 'DEEP_FOCUS', label: '🧠 Deep Focus', color: '#3b82f6' },
-    { value: 'REACTIVE', label: '⚡ Reactive', color: '#f59e0b' },
-    { value: 'BATCH_PROCESSING', label: '📦 Batch Processing', color: '#8b5cf6' },
-    { value: 'CREATIVE', label: '🎨 Creative', color: '#ec4899' },
-    { value: 'LIGHT_TASKS', label: '✅ Light Tasks', color: '#10b981' }
-  ];
+  const getFilteredAndSortedTasks = () => {
+    let filtered = tasks.filter(task => {
+      const matchesSearch = task.activity.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesDifficulty = filterDifficulty === 'all' || task.difficulty === parseInt(filterDifficulty);
+      return matchesSearch && matchesDifficulty;
+    });
+
+    // Sort tasks
+    filtered.sort((a, b) => {
+      if (sortBy === 'favorites') {
+        const aFav = favorites.has(a.id);
+        const bFav = favorites.has(b.id);
+        if (aFav && !bFav) return -1;
+        if (!aFav && bFav) return 1;
+      }
+      
+      if (sortBy === 'difficulty') {
+        return b.difficulty - a.difficulty;
+      }
+      
+      if (sortBy === 'date') {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      }
+      
+      // Default priority: favorites first, then by difficulty
+      const aFav = favorites.has(a.id);
+      const bFav = favorites.has(b.id);
+      if (aFav && !bFav) return -1;
+      if (!aFav && bFav) return 1;
+      return b.difficulty - a.difficulty;
+    });
+
+    return filtered;
+  };
+
+  const filteredTasks = getFilteredAndSortedTasks();
 
   return (
     <div className="page-container tasks-page">
       <div className="page-header">
         <div>
           <h1 className="page-title">Tasks</h1>
-          <p className="page-subtitle">Log activities and manage future tasks</p>
+          <p className="page-subtitle">Manage your future and completed tasks</p>
+        </div>
+        <div className="header-actions">
+          <button 
+            className="btn-secondary" 
+            onClick={() => setShowLogModal(true)}
+          >
+            <Clock size={18} />
+            Log Activity
+          </button>
+          <button 
+            className="btn-primary" 
+            onClick={() => setShowCreateModal(true)}
+          >
+            <Plus size={18} />
+            Create Task
+          </button>
         </div>
       </div>
 
-      {/* Tab Switcher */}
-      <div className="tasks-tabs">
-        <button 
-          className={`task-tab ${activeTab === 'log' ? 'active' : ''}`}
-          onClick={() => setActiveTab('log')}
-        >
-          <Clock size={20} />
-          Log Completed Activity
-        </button>
-        <button 
-          className={`task-tab ${activeTab === 'create' ? 'active' : ''}`}
-          onClick={() => setActiveTab('create')}
-        >
-          <Plus size={20} />
-          Create Future Task
-        </button>
+      {/* Search and Filters */}
+      <div className="tasks-controls">
+        <div className="search-container">
+          <Search size={20} />
+          <input
+            type="text"
+            placeholder="Search tasks..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="search-input"
+          />
+        </div>
+        
+        <div className="filters-container">
+          <select
+            value={filterDifficulty}
+            onChange={(e) => setFilterDifficulty(e.target.value)}
+            className="filter-select"
+          >
+            <option value="all">All Difficulties</option>
+            <option value="1">Very Easy</option>
+            <option value="2">Easy</option>
+            <option value="3">Medium</option>
+            <option value="4">Hard</option>
+            <option value="5">Very Hard</option>
+          </select>
+          
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="filter-select"
+          >
+            <option value="priority">Priority</option>
+            <option value="favorites">Favorites First</option>
+            <option value="difficulty">Difficulty</option>
+            <option value="date">Creation Date</option>
+          </select>
+        </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        {activeTab === 'log' ? (
-          <motion.div
-            key="log"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            className="task-content"
-          >
-            {/* Log Activity Form */}
-            <div className="task-form-card">
-              <h2>Log Completed Activity</h2>
-              <p className="form-description">Record an activity you've already completed</p>
-              
-              <form onSubmit={handleLogActivity} className="task-form">
-                <div className="form-group">
-                  <label>Activity Name</label>
-                  <input
-                    type="text"
-                    value={logForm.activity}
-                    onChange={(e) => setLogForm({ ...logForm, activity: e.target.value })}
-                    placeholder="e.g., Wrote project proposal"
-                    required
-                  />
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Weight (1-5)</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="5"
-                      value={logForm.weight}
-                      onChange={(e) => setLogForm({ ...logForm, weight: parseInt(e.target.value) })}
-                      required
-                    />
-                    <small>How demanding was this activity?</small>
-                  </div>
-
-                  <div className="form-group">
-                    <label>Category</label>
-                    <select
-                      value={logForm.category}
-                      onChange={(e) => setLogForm({ ...logForm, category: e.target.value })}
-                      required
-                    >
-                      {categories.map(cat => (
-                        <option key={cat.value} value={cat.value}>{cat.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Start Time</label>
-                    <input
-                      type="time"
-                      value={logForm.startTime}
-                      onChange={(e) => setLogForm({ ...logForm, startTime: e.target.value })}
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>End Time</label>
-                    <input
-                      type="time"
-                      value={logForm.endTime}
-                      onChange={(e) => setLogForm({ ...logForm, endTime: e.target.value })}
-                      required
-                    />
-                  </div>
-                </div>
-
-                {logForm.startTime && logForm.endTime && (
-                  <div className="duration-display">
-                    Duration: {calculateDuration(logForm.startTime, logForm.endTime)} minutes
-                  </div>
-                )}
-
-                <button type="submit" className="btn-primary btn-submit">
-                  <Clock size={18} />
-                  Log Activity
-                </button>
-              </form>
-            </div>
-
-            {/* Completed Tasks List */}
-            <div className="tasks-list-section">
-              <h3>Recently Logged Activities</h3>
-              {completedTasks.length === 0 ? (
-                <div className="empty-state-small">
-                  <NexusOwl state="resting" size="medium" />
-                  <p>No activities logged yet</p>
-                </div>
-              ) : (
-                <div className="tasks-list">
-                  {completedTasks.slice(0, 10).map((task, index) => (
-                    <motion.div
-                      key={index}
-                      className="task-item completed"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <div className="task-icon">✅</div>
-                      <div className="task-info">
-                        <h4>{task.activity}</h4>
-                        <div className="task-meta">
-                          <span className="task-category">{categories.find(c => c.value === task.category)?.label}</span>
-                          <span className="task-duration">{task.duration} min</span>
-                          <span className="task-weight">Weight: {task.weight}/5</span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </motion.div>
+      {/* Future Tasks */}
+      <div className="tasks-section">
+        <h2 className="section-title">
+          <Calendar size={20} />
+          Future Tasks ({filteredTasks.length})
+        </h2>
+        
+        {loading ? (
+          <div className="loading-state">
+            <NexusOwl state="thinking" size="large" />
+            <p>Loading tasks...</p>
+          </div>
+        ) : filteredTasks.length === 0 ? (
+          <div className="empty-state">
+            <NexusOwl state="resting" size="large" />
+            <h3>No tasks scheduled yet</h3>
+            <p>Create your first task to get started!</p>
+            <button className="btn-primary" onClick={() => setShowCreateModal(true)}>
+              <Plus size={18} />
+              Create Task
+            </button>
+          </div>
         ) : (
-          <motion.div
-            key="create"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="task-content"
+          <div className="tasks-grid">
+            {filteredTasks.map((task, index) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                index={index}
+                isFavorite={favorites.has(task.id)}
+                onToggleFavorite={() => toggleFavorite(task.id)}
+                activeTimer={activeTimer}
+                timerSeconds={timerSeconds}
+                timerRunning={timerRunning}
+                onStartTimer={() => startTimer(task.id)}
+                onPauseTimer={pauseTimer}
+                onResumeTimer={resumeTimer}
+                onStopTimer={() => stopTimer(task.id)}
+                formatTime={formatTime}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Completed Tasks */}
+      <div className="tasks-section">
+        <h2 className="section-title">
+          <Clock size={20} />
+          Completed Tasks ({completedTasks.length})
+        </h2>
+        
+        {completedTasks.length === 0 ? (
+          <div className="empty-state-small">
+            <NexusOwl state="sleeping" size="medium" />
+            <p>No completed tasks yet</p>
+          </div>
+        ) : (
+          <div className="completed-tasks-list">
+            {completedTasks.slice(0, 10).map((task, index) => (
+              <CompletedTaskCard key={task.id} task={task} index={index} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Create Task Modal */}
+      <AnimatePresence>
+        {showCreateModal && (
+          <TaskModal
+            title="Create Future Task"
+            onClose={() => setShowCreateModal(false)}
+            onSubmit={handleCreateTask}
           >
-            {/* Create Future Task Form */}
-            <div className="task-form-card">
-              <h2>Create Future Task</h2>
-              <p className="form-description">AI will assign the optimal time based on your habits</p>
-              
-              <form onSubmit={handleCreateTask} className="task-form">
-                <div className="form-group">
-                  <label>Activity Name</label>
-                  <input
-                    type="text"
-                    value={createForm.activity}
-                    onChange={(e) => setCreateForm({ ...createForm, activity: e.target.value })}
-                    placeholder="e.g., Review quarterly reports"
-                    required
-                  />
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Difficulty (1-5)</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="5"
-                      value={createForm.difficulty}
-                      onChange={(e) => setCreateForm({ ...createForm, difficulty: parseInt(e.target.value) })}
-                      required
-                    />
-                    <small>How challenging is this task?</small>
-                  </div>
-
-                  <div className="form-group">
-                    <label>Category</label>
-                    <select
-                      value={createForm.category}
-                      onChange={(e) => setCreateForm({ ...createForm, category: e.target.value })}
-                      required
-                    >
-                      {categories.map(cat => (
-                        <option key={cat.value} value={cat.value}>{cat.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Estimated Duration (minutes)</label>
-                  <input
-                    type="number"
-                    min="5"
-                    step="5"
-                    value={createForm.estimatedDuration}
-                    onChange={(e) => setCreateForm({ ...createForm, estimatedDuration: parseInt(e.target.value) })}
-                    required
-                  />
-                </div>
-
-                <button type="submit" className="btn-primary btn-submit">
-                  <Zap size={18} />
-                  Create Task (AI will schedule)
-                </button>
-              </form>
+            <div className="form-group">
+              <label>Task Name</label>
+              <input
+                type="text"
+                value={createForm.activity}
+                onChange={(e) => setCreateForm({ ...createForm, activity: e.target.value })}
+                placeholder="e.g., Review quarterly reports"
+                required
+              />
             </div>
 
-            {/* Future Tasks List with Timer */}
-            <div className="tasks-list-section">
-              <h3>Scheduled Tasks</h3>
-              {futureTasks.length === 0 ? (
-                <div className="empty-state-small">
-                  <NexusOwl state="thinking" size="medium" />
-                  <p>No future tasks scheduled yet</p>
-                </div>
-              ) : (
-                <div className="tasks-list">
-                  {futureTasks.map((task, index) => (
-                    <motion.div
-                      key={task.id || index}
-                      className="task-item future"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <div className="task-icon">
-                        <Calendar size={20} />
-                      </div>
-                      <div className="task-info">
-                        <h4>{task.activity}</h4>
-                        <div className="task-meta">
-                          <span className="task-category">{categories.find(c => c.value === task.category)?.label}</span>
-                          <span className="task-time">
-                            {task.assignedTime ? new Date(task.assignedTime).toLocaleTimeString() : 'Scheduling...'}
-                          </span>
-                          <span className="task-duration">{task.estimatedDuration} min</span>
-                        </div>
-                      </div>
-                      
-                      {/* Timer Controls */}
-                      <div className="task-timer">
-                        {activeTimer === task.id ? (
-                          <>
-                            <div className="timer-display">{formatTime(timerSeconds)}</div>
-                            <div className="timer-controls">
-                              {timerRunning ? (
-                                <button className="btn-timer pause" onClick={pauseTimer}>
-                                  <Pause size={16} />
-                                </button>
-                              ) : (
-                                <button className="btn-timer resume" onClick={resumeTimer}>
-                                  <Play size={16} />
-                                </button>
-                              )}
-                              <button className="btn-timer stop" onClick={() => stopTimer(task.id)}>
-                                <Square size={16} />
-                              </button>
-                            </div>
-                          </>
-                        ) : (
-                          <button className="btn-timer start" onClick={() => startTimer(task.id)}>
-                            <Play size={16} />
-                            Start
-                          </button>
-                        )}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
+            <DifficultySelector
+              value={createForm.difficulty}
+              onChange={(value) => setCreateForm({ ...createForm, difficulty: value })}
+            />
+
+            <CategorySelector
+              value={createForm.category}
+              onChange={(value) => setCreateForm({ ...createForm, category: value })}
+            />
+
+            <div className="form-group">
+              <label>Estimated Duration (minutes)</label>
+              <input
+                type="number"
+                min="5"
+                step="5"
+                value={createForm.estimatedDuration}
+                onChange={(e) => setCreateForm({ ...createForm, estimatedDuration: parseInt(e.target.value) })}
+                required
+              />
             </div>
-          </motion.div>
+          </TaskModal>
+        )}
+      </AnimatePresence>
+
+      {/* Log Activity Modal */}
+      <AnimatePresence>
+        {showLogModal && (
+          <TaskModal
+            title="Log Completed Activity"
+            onClose={() => setShowLogModal(false)}
+            onSubmit={handleLogActivity}
+          >
+            <div className="form-group">
+              <label>Activity Name</label>
+              <input
+                type="text"
+                value={logForm.activity}
+                onChange={(e) => setLogForm({ ...logForm, activity: e.target.value })}
+                placeholder="e.g., Wrote project proposal"
+                required
+              />
+            </div>
+
+            <DifficultySelector
+              label="Weight"
+              value={logForm.weight}
+              onChange={(value) => setLogForm({ ...logForm, weight: value })}
+            />
+
+            <CategorySelector
+              value={logForm.category}
+              onChange={(value) => setLogForm({ ...logForm, category: value })}
+            />
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>Start Time</label>
+                <input
+                  type="time"
+                  value={logForm.startTime}
+                  onChange={(e) => setLogForm({ ...logForm, startTime: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>End Time</label>
+                <input
+                  type="time"
+                  value={logForm.endTime}
+                  onChange={(e) => setLogForm({ ...logForm, endTime: e.target.value })}
+                  required
+                />
+              </div>
+            </div>
+
+            {logForm.startTime && logForm.endTime && (
+              <div className="duration-display">
+                Duration: {calculateDuration(logForm.startTime, logForm.endTime)} minutes
+              </div>
+            )}
+          </TaskModal>
         )}
       </AnimatePresence>
     </div>
+  );
+};
+
+// Task Card Component
+const TaskCard = ({ 
+  task, 
+  index, 
+  isFavorite, 
+  onToggleFavorite, 
+  activeTimer, 
+  timerSeconds, 
+  timerRunning, 
+  onStartTimer, 
+  onPauseTimer, 
+  onResumeTimer, 
+  onStopTimer, 
+  formatTime 
+}) => {
+  const categories = {
+    'DEEP_FOCUS': { label: '🧠 Deep Focus', color: '#3b82f6' },
+    'REACTIVE': { label: '⚡ Reactive', color: '#f59e0b' },
+    'BATCH_PROCESSING': { label: '📦 Batch Processing', color: '#8b5cf6' },
+    'CREATIVE': { label: '🎨 Creative', color: '#ec4899' },
+    'LIGHT_TASKS': { label: '✅ Light Tasks', color: '#10b981' }
+  };
+
+  const getDifficultyColor = (difficulty) => {
+    const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
+    return colors[difficulty - 1] || '#6b7280';
+  };
+
+  return (
+    <motion.div
+      className="task-card"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.05 }}
+    >
+      <div className="task-card-header">
+        <h3 className="task-title">{task.activity}</h3>
+        <button
+          className={`favorite-btn ${isFavorite ? 'active' : ''}`}
+          onClick={onToggleFavorite}
+        >
+          <Star size={16} fill={isFavorite ? 'currentColor' : 'none'} />
+        </button>
+      </div>
+
+      <div className="task-meta">
+        <span 
+          className="task-difficulty"
+          style={{ backgroundColor: `${getDifficultyColor(task.difficulty)}20`, color: getDifficultyColor(task.difficulty) }}
+        >
+          Difficulty: {task.difficulty}/5
+        </span>
+        <span 
+          className="task-category"
+          style={{ backgroundColor: `${categories[task.category]?.color}20`, color: categories[task.category]?.color }}
+        >
+          {categories[task.category]?.label}
+        </span>
+        <span className="task-duration">
+          {task.estimatedDuration} min
+        </span>
+      </div>
+
+      <div className="task-schedule">
+        <Calendar size={16} />
+        <span>
+          {task.assignedTime ? new Date(task.assignedTime).toLocaleString() : 'Scheduling...'}
+        </span>
+      </div>
+
+      <div className="task-timer">
+        {activeTimer === task.id ? (
+          <>
+            <div className="timer-display">{formatTime(timerSeconds)}</div>
+            <div className="timer-controls">
+              {timerRunning ? (
+                <button className="btn-timer pause" onClick={onPauseTimer}>
+                  <Pause size={16} />
+                </button>
+              ) : (
+                <button className="btn-timer resume" onClick={onResumeTimer}>
+                  <Play size={16} />
+                </button>
+              )}
+              <button className="btn-timer stop" onClick={onStopTimer}>
+                <Square size={16} />
+              </button>
+            </div>
+          </>
+        ) : (
+          <button className="btn-timer start" onClick={onStartTimer}>
+            <Play size={16} />
+            Start Task
+          </button>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+// Completed Task Card Component
+const CompletedTaskCard = ({ task, index }) => {
+  const categories = {
+    'DEEP_FOCUS': { label: '🧠 Deep Focus', color: '#3b82f6' },
+    'REACTIVE': { label: '⚡ Reactive', color: '#f59e0b' },
+    'BATCH_PROCESSING': { label: '📦 Batch Processing', color: '#8b5cf6' },
+    'CREATIVE': { label: '🎨 Creative', color: '#ec4899' },
+    'LIGHT_TASKS': { label: '✅ Light Tasks', color: '#10b981' }
+  };
+
+  return (
+    <motion.div
+      className="completed-task-card"
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: index * 0.03 }}
+    >
+      <div className="completed-icon">✅</div>
+      <div className="completed-info">
+        <h4>{task.activity}</h4>
+        <div className="completed-meta">
+          <span className="completed-category" style={{ color: categories[task.category]?.color }}>
+            {categories[task.category]?.label}
+          </span>
+          <span className="completed-duration">{task.duration} min</span>
+          <span className="completed-weight">Weight: {task.weight}/5</span>
+          <span className="completed-time">
+            {new Date(task.timestamp).toLocaleDateString()}
+          </span>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Task Modal Component
+const TaskModal = ({ title, children, onClose, onSubmit }) => {
+  return (
+    <motion.div
+      className="modal-overlay"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+    >
+      <motion.div
+        className="task-modal"
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <h2>{title}</h2>
+          <button className="modal-close" onClick={onClose}>×</button>
+        </div>
+        
+        <form onSubmit={onSubmit} className="modal-form">
+          {children}
+          
+          <div className="modal-actions">
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary">
+              Save
+            </button>
+          </div>
+        </form>
+      </motion.div>
+    </motion.div>
   );
 };
 

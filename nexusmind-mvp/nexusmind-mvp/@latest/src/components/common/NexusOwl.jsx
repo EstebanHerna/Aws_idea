@@ -20,6 +20,7 @@ const NexusOwl = ({ state = 'focused', size = 'medium', className = '', onClick 
   const variants = {
     focused: {
       scale: [1, 1.05, 1],
+      rotate: [0, 1, -1, 0],
       transition: {
         duration: 2,
         repeat: Infinity,
@@ -28,6 +29,7 @@ const NexusOwl = ({ state = 'focused', size = 'medium', className = '', onClick 
     },
     resting: {
       y: [0, -5, 0],
+      scale: [1, 0.98, 1],
       transition: {
         duration: 3,
         repeat: Infinity,
@@ -35,34 +37,67 @@ const NexusOwl = ({ state = 'focused', size = 'medium', className = '', onClick 
       }
     },
     celebrating: {
-      rotate: [0, -10, 10, -10, 10, 0],
-      scale: [1, 1.1, 1],
+      rotate: [0, -15, 15, -15, 15, 0],
+      scale: [1, 1.2, 1.1, 1.2, 1],
+      y: [0, -10, -5, -10, 0],
       transition: {
-        duration: 0.6,
-        repeat: 2
+        duration: 0.8,
+        repeat: 3,
+        ease: "easeInOut"
       }
     },
     thinking: {
-      rotate: [0, 5, -5, 0],
+      rotate: [0, 8, -8, 5, -5, 0],
+      scale: [1, 1.02, 0.98, 1.02, 1],
+      transition: {
+        duration: 2,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }
+    },
+    excited: {
+      y: [0, -15, -5, -15, 0],
+      scale: [1, 1.15, 1.05, 1.15, 1],
+      rotate: [0, 5, -5, 5, 0],
+      transition: {
+        duration: 0.6,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }
+    },
+    working: {
+      rotate: [0, -5, 5, -3, 3, 0],
+      x: [0, 2, -2, 1, -1, 0],
       transition: {
         duration: 1.5,
         repeat: Infinity,
         ease: "easeInOut"
       }
     },
-    excited: {
-      y: [0, -10, 0],
-      scale: [1, 1.1, 1],
+    sleeping: {
+      scale: [1, 0.95, 1],
+      rotate: [0, -2, 2, 0],
       transition: {
-        duration: 0.5,
+        duration: 4,
         repeat: Infinity,
         ease: "easeInOut"
       }
     },
-    working: {
-      rotate: [0, -3, 3, 0],
+    happy: {
+      y: [0, -8, 0, -5, 0],
+      scale: [1, 1.1, 1, 1.05, 1],
+      rotate: [0, 3, -3, 2, 0],
       transition: {
         duration: 1,
+        repeat: Infinity,
+        ease: "easeInOut"
+      }
+    },
+    alert: {
+      scale: [1, 1.08, 1.02, 1.08, 1],
+      y: [0, -3, 0, -2, 0],
+      transition: {
+        duration: 0.8,
         repeat: Infinity,
         ease: "easeInOut"
       }

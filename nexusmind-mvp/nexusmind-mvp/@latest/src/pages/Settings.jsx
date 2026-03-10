@@ -10,30 +10,34 @@ const Settings = ({ user }) => {
   const { theme, toggleTheme } = useStore();
   const [activeTab, setActiveTab] = useState('appearance');
   const [avatarUrl, setAvatarUrl] = useState(localStorage.getItem('nexusmind-avatar') || '');
-  const [settings, setSettings] = useState({
-    // Appearance
-    theme: theme,
-    
-    // Notifications
-    enableNotifications: true,
-    taskReminders: true,
-    peakHoursAlert: true,
-    dailySummary: true,
-    
-    // Profile
-    displayName: user,
-    email: '',
-    timezone: 'America/New_York',
-    
-    // Preferences
-    defaultView: 'dashboard',
-    taskSortBy: 'fitScore',
-    showRecommendations: true,
-    autoLogActivities: false,
-    
-    // Data
-    dataRetention: 90,
-    exportFormat: 'json'
+  const [settings, setSettings] = useState(() => {
+    // Load settings from localStorage on initialization
+    const savedSettings = localStorage.getItem('nexusmind_settings');
+    return savedSettings ? JSON.parse(savedSettings) : {
+      // Appearance
+      theme: theme,
+      
+      // Notifications
+      enableNotifications: true,
+      taskReminders: true,
+      peakHoursAlert: true,
+      dailySummary: true,
+      
+      // Profile
+      displayName: user,
+      email: '',
+      timezone: 'America/New_York',
+      
+      // Preferences
+      defaultView: 'dashboard',
+      taskSortBy: 'fitScore',
+      showRecommendations: true,
+      autoLogActivities: false,
+      
+      // Data
+      dataRetention: 90,
+      exportFormat: 'json'
+    };
   });
 
   const tabs = [
@@ -345,6 +349,7 @@ const Settings = ({ user }) => {
               <div className="form-group">
                 <label>Timezone</label>
                 <select 
+                  className="dark-compatible-select"
                   value={settings.timezone}
                   onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
                 >
@@ -372,6 +377,7 @@ const Settings = ({ user }) => {
               <div className="form-group">
                 <label>Default View</label>
                 <select 
+                  className="dark-compatible-select"
                   value={settings.defaultView}
                   onChange={(e) => setSettings({ ...settings, defaultView: e.target.value })}
                 >
@@ -385,6 +391,7 @@ const Settings = ({ user }) => {
               <div className="form-group">
                 <label>Default Task Sort</label>
                 <select 
+                  className="dark-compatible-select"
                   value={settings.taskSortBy}
                   onChange={(e) => setSettings({ ...settings, taskSortBy: e.target.value })}
                 >
@@ -443,6 +450,7 @@ const Settings = ({ user }) => {
               <div className="form-group">
                 <label>Data Retention</label>
                 <select 
+                  className="dark-compatible-select"
                   value={settings.dataRetention}
                   onChange={(e) => setSettings({ ...settings, dataRetention: parseInt(e.target.value) })}
                 >
