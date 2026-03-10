@@ -2,7 +2,7 @@
 ### The Cognitive Load Balancer for Modern Work
 
 ## App Category
-AI Productivity Infrastructure
+Daily Life Enhanced
 
 NexusMind is a proactive AI system designed to reduce **cognitive overload in modern knowledge work**. Unlike traditional AI assistants that wait for user prompts, NexusMind anticipates information needs by automatically synthesizing fragmented context across productivity tools such as Gmail and Google Calendar. The result is a **decision-ready briefing delivered before every meeting**, allowing professionals to focus on discussion and decisions instead of searching for context.
 
@@ -32,7 +32,7 @@ Instead of forcing humans to search for information, the system delivers the con
 
 ---
 
-# The Problem
+# Why This Matters
 
 ## The Fragmentation of Work Information
 
@@ -259,7 +259,59 @@ A long-term vision is to build a **context graph of organizational knowledge**, 
 
 ---
 
-# Conclusion
+
+## Application Reference Images
+
+### Login
+
+<img width="959" height="479" src="https://github.com/user-attachments/assets/2ab89ed2-cab7-4425-ab79-f2d0c142070e"/>
+
+---
+
+### Dashboard
+
+<img width="958" height="473" src="https://github.com/user-attachments/assets/b32f49fc-7a0d-4444-aecc-32b5889be066"/>
+
+---
+
+### Task Manager
+
+<img width="959" height="479" src="https://github.com/user-attachments/assets/1fca6ef6-d15c-4f5a-88ae-8794495b8b5e"/>
+
+---
+
+### AI Briefing
+
+<img width="959" height="477" src="https://github.com/user-attachments/assets/e6d5410c-37ba-417a-a5a8-44491d773099"/>
+
+---
+
+### Analytics
+
+<img width="959" height="479" src="https://github.com/user-attachments/assets/c2cb29c1-fa40-484d-ac4e-d12651bd5113"/>
+
+---
+
+### Calendar Integration
+
+<img width="959" height="477" src="https://github.com/user-attachments/assets/713e9930-906a-4baa-842b-d8dc290b70c0"/>
+
+---
+
+## Demo Video
+
+*(Embed a video shorter than 5 minutes demonstrating the workflow of NexusMind.)*
+
+Example flow to demonstrate:
+
+1. User logs in  
+2. Calendar events are detected  
+3. AI briefing is generated automatically  
+4. User reviews context before the meeting  
+
+---
+
+# What I Learned
 
 NexusMind explores a fundamental question:
 
@@ -269,8 +321,5 @@ By combining serverless infrastructure with proactive contextual intelligence, t
 
 ---
 
-# Demo
 
-Demo video: *(add link here)*
 
-Architecture diagram: *(add diagram here)*
