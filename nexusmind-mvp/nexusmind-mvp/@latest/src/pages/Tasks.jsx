@@ -56,13 +56,65 @@ const Tasks = ({ user }) => {
     endTime: ''
   });
 
+  // CRITICAL: Force close all modals and cleanup
+  const forceCloseAllModals = () => {
+    // Close modal states
+    setShowCreateModal(false);
+    setShowLogModal(false);
+    
+    // Force remove ALL modal overlays from DOM
+    setTimeout(() => {
+      const overlays = document.querySelectorAll('.modal-overlay, [role="dialog"]');
+      overlays.forEach(overlay => {
+        if (overlay && overlay.parentNode) {
+          overlay.parentNode.removeChild(overlay);
+        }
+      });
+      
+      // Restore body scroll and pointer events
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.pointerEvents = '';
+      document.body.style.touchAction = '';
+    }, 50);
+  };
+
   useEffect(() => {
     fetchTasks();
+    
+    // Load favorites
     const savedFavorites = localStorage.getItem('task-favorites');
     if (savedFavorites) {
       setFavorites(new Set(JSON.parse(savedFavorites)));
     }
+
+    // Load tasks from localStorage
+    const savedTasks = localStorage.getItem(`tasks-${user}`);
+    if (savedTasks) {
+      setTasks(JSON.parse(savedTasks));
+    }
+
+    // Load completed tasks from localStorage
+    const savedCompleted = localStorage.getItem(`completed-tasks-${user}`);
+    if (savedCompleted) {
+      setCompletedTasks(JSON.parse(savedCompleted));
+    }
   }, [user]);
+
+  // Save tasks to localStorage whenever they change
+  useEffect(() => {
+    if (tasks.length > 0) {
+      localStorage.setItem(`tasks-${user}`, JSON.stringify(tasks));
+    }
+  }, [tasks, user]);
+
+  // Save completed tasks to localStorage whenever they change
+  useEffect(() => {
+    if (completedTasks.length > 0) {
+      localStorage.setItem(`completed-tasks-${user}`, JSON.stringify(completedTasks));
+    }
+  }, [completedTasks, user]);
 
   // Timer effect
   useEffect(() => {
@@ -94,15 +146,14 @@ const Tasks = ({ user }) => {
 
   const handleCreateTask = async (e) => {
     e.preventDefault();
-    e.stopPropagation();
     
     if (!createForm.activity) {
       toast.error('Please enter a task name');
       return;
     }
 
-    // Close modal FIRST
-    setShowCreateModal(false);
+    // Close modal IMMEDIATELY
+    forceCloseAllModals();
 
     try {
       const taskData = {
@@ -120,7 +171,7 @@ const Tasks = ({ user }) => {
       setTasks(prev => [...prev, taskData]);
       toast.success(`Task scheduled! 🎯`);
       
-      // Reset form after closing
+      // Reset form
       setCreateForm({
         activity: '',
         difficulty: 3,
@@ -135,15 +186,14 @@ const Tasks = ({ user }) => {
 
   const handleLogActivity = async (e) => {
     e.preventDefault();
-    e.stopPropagation();
     
     if (!logForm.activity || !logForm.startTime || !logForm.endTime) {
       toast.error('Please fill all fields');
       return;
     }
 
-    // Close modal FIRST
-    setShowLogModal(false);
+    // Close modal IMMEDIATELY
+    forceCloseAllModals();
 
     try {
       const activityData = {
@@ -161,7 +211,7 @@ const Tasks = ({ user }) => {
       setCompletedTasks(prev => [activityData, ...prev]);
       toast.success('Activity logged successfully! ✅');
       
-      // Reset form after closing
+      // Reset form
       setLogForm({
         activity: '',
         weight: 3,
@@ -519,7 +569,7 @@ const Tasks = ({ user }) => {
       {showCreateModal && (
         <TaskModal
           title="Create Future Task"
-          onClose={() => setShowCreateModal(false)}
+          onClose={forceCloseAllModals}
           onSubmit={handleCreateTask}
         >
           <div className="form-group">
@@ -561,7 +611,7 @@ const Tasks = ({ user }) => {
       {showLogModal && (
         <TaskModal
           title="Log Completed Activity"
-          onClose={() => setShowLogModal(false)}
+          onClose={forceCloseAllModals}
           onSubmit={handleLogActivity}
         >
           <div className="form-group">
@@ -613,7 +663,7 @@ const Tasks = ({ user }) => {
   );
 };
 
-// Task Card Component
+// Task Card Component - BEAUTIFUL DESIGN
 const TaskCard = ({ 
   task, 
   index, 
@@ -629,17 +679,26 @@ const TaskCard = ({
   formatTime 
 }) => {
   const categories = {
-    'DEEP_FOCUS': { label: '🧠 Deep Focus', color: '#3b82f6' },
-    'REACTIVE': { label: '⚡ Reactive', color: '#f59e0b' },
-    'BATCH_PROCESSING': { label: '📦 Batch Processing', color: '#8b5cf6' },
-    'CREATIVE': { label: '🎨 Creative', color: '#ec4899' },
-    'LIGHT_TASKS': { label: '✅ Light Tasks', color: '#10b981' }
+    'DEEP_FOCUS': { label: '🧠 Deep Focus', color: '#3b82f6', emoji: '🧠' },
+    'REACTIVE': { label: '⚡ Reactive', color: '#f59e0b', emoji: '⚡' },
+    'BATCH_PROCESSING': { label: '📦 Batch Processing', color: '#8b5cf6', emoji: '📦' },
+    'CREATIVE': { label: '🎨 Creative', color: '#ec4899', emoji: '🎨' },
+    'LIGHT_TASKS': { label: '✅ Light Tasks', color: '#10b981', emoji: '✅' }
   };
 
-  const getDifficultyColor = (difficulty) => {
-    const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
-    return colors[difficulty - 1] || '#6b7280';
+  const getDifficultyInfo = (difficulty) => {
+    const levels = [
+      { color: '#10b981', label: 'Very Easy', emoji: '😌' },
+      { color: '#3b82f6', label: 'Easy', emoji: '🙂' },
+      { color: '#f59e0b', label: 'Medium', emoji: '😐' },
+      { color: '#ef4444', label: 'Hard', emoji: '😰' },
+      { color: '#8b5cf6', label: 'Very Hard', emoji: '🔥' }
+    ];
+    return levels[difficulty - 1] || levels[2];
   };
+
+  const difficultyInfo = getDifficultyInfo(task.difficulty);
+  const categoryInfo = categories[task.category] || categories['DEEP_FOCUS'];
 
   return (
     <motion.div
@@ -649,78 +708,108 @@ const TaskCard = ({
       transition={{ delay: index * 0.05 }}
       whileHover={{ y: -4 }}
     >
+      {/* Header with title and actions */}
       <div className="task-card-header">
-        <div className="task-header-top">
-          <h3 className="task-title">{task.activity}</h3>
-          <div className="task-actions">
-            <button
-              className={`favorite-btn ${isFavorite ? 'active' : ''}`}
-              onClick={onToggleFavorite}
+        <div className="task-header-main">
+          <div className="task-title-row">
+            <h3 className="task-title">{task.activity}</h3>
+            <div className="task-actions">
+              <button
+                className={`favorite-btn ${isFavorite ? 'active' : ''}`}
+                onClick={onToggleFavorite}
+                title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+              >
+                <Star size={18} fill={isFavorite ? 'currentColor' : 'none'} />
+              </button>
+            </div>
+          </div>
+          
+          {/* Badges row */}
+          <div className="task-badges-row">
+            <span 
+              className="task-badge difficulty-badge"
+              style={{ 
+                backgroundColor: `${difficultyInfo.color}20`, 
+                color: difficultyInfo.color,
+                borderColor: `${difficultyInfo.color}40`
+              }}
             >
-              <Star size={16} fill={isFavorite ? 'currentColor' : 'none'} />
-            </button>
-            <button className="task-menu-btn">
-              <MoreVertical size={16} />
-            </button>
+              <span className="badge-emoji">{difficultyInfo.emoji}</span>
+              <span className="badge-text">Level {task.difficulty}</span>
+            </span>
+            <span 
+              className="task-badge category-badge"
+              style={{ 
+                backgroundColor: `${categoryInfo.color}20`, 
+                color: categoryInfo.color,
+                borderColor: `${categoryInfo.color}40`
+              }}
+            >
+              <span className="badge-emoji">{categoryInfo.emoji}</span>
+              <span className="badge-text">{categoryInfo.label.replace(/^[^\s]+\s/, '')}</span>
+            </span>
           </div>
         </div>
-        
-        <div className="task-meta-badges">
-          <span 
-            className="task-difficulty-badge"
-            style={{ backgroundColor: `${getDifficultyColor(task.difficulty)}20`, color: getDifficultyColor(task.difficulty) }}
-          >
-            Level {task.difficulty}
-          </span>
-          <span 
-            className="task-category-badge"
-            style={{ backgroundColor: `${categories[task.category]?.color}20`, color: categories[task.category]?.color }}
-          >
-            {categories[task.category]?.label}
-          </span>
+      </div>
+
+      {/* Info section */}
+      <div className="task-info-section">
+        <div className="task-info-item">
+          <Calendar size={16} className="info-icon" />
+          <div className="info-content">
+            <span className="info-label">Scheduled</span>
+            <span className="info-value">
+              {task.assignedTime 
+                ? new Date(task.assignedTime).toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })
+                : 'Not scheduled'}
+            </span>
+          </div>
+        </div>
+
+        <div className="task-info-item">
+          <Clock size={16} className="info-icon" />
+          <div className="info-content">
+            <span className="info-label">Duration</span>
+            <span className="info-value">{task.estimatedDuration} min</span>
+          </div>
         </div>
       </div>
 
-      <div className="task-card-content">
-        <div className="task-schedule-info">
-          <Calendar size={16} />
-          <span>
-            {task.assignedTime ? new Date(task.assignedTime).toLocaleString() : 'Scheduling...'}
-          </span>
-        </div>
-
-        <div className="task-duration-info">
-          <Clock size={16} />
-          <span>{task.estimatedDuration} minutes</span>
-        </div>
-      </div>
-
-      <div className="task-card-footer">
+      {/* Action section */}
+      <div className="task-action-section">
         {activeTimer === task.id ? (
-          <div className="timer-section">
-            <div className="timer-display-large">{formatTime(timerSeconds)}</div>
-            <div className="timer-controls">
+          <div className="timer-active-section">
+            <div className="timer-display-box">
+              <Clock size={20} className="timer-icon" />
+              <span className="timer-time">{formatTime(timerSeconds)}</span>
+            </div>
+            <div className="timer-controls-row">
               {timerRunning ? (
-                <button className="btn-timer pause" onClick={onPauseTimer}>
+                <button className="btn-timer-action pause" onClick={onPauseTimer}>
                   <Pause size={16} />
-                  Pause
+                  <span>Pause</span>
                 </button>
               ) : (
-                <button className="btn-timer resume" onClick={onResumeTimer}>
+                <button className="btn-timer-action resume" onClick={onResumeTimer}>
                   <Play size={16} />
-                  Resume
+                  <span>Resume</span>
                 </button>
               )}
-              <button className="btn-timer stop" onClick={onStopTimer}>
+              <button className="btn-timer-action complete" onClick={onStopTimer}>
                 <Square size={16} />
-                Complete
+                <span>Complete</span>
               </button>
             </div>
           </div>
         ) : (
-          <button className="btn-start-task" onClick={onStartTimer}>
-            <Play size={16} />
-            Start Task
+          <button className="btn-start-task-new" onClick={onStartTimer}>
+            <Play size={18} />
+            <span>Start Task</span>
           </button>
         )}
       </div>
@@ -728,101 +817,191 @@ const TaskCard = ({
   );
 };
 
-// Completed Task Card Component
+// Completed Task Card Component - ULTRA PREMIUM DESIGN
 const CompletedTaskCard = ({ task, index }) => {
   const categories = {
-    'DEEP_FOCUS': { label: '🧠 Deep Focus', color: '#3b82f6' },
-    'REACTIVE': { label: '⚡ Reactive', color: '#f59e0b' },
-    'BATCH_PROCESSING': { label: '📦 Batch Processing', color: '#8b5cf6' },
-    'CREATIVE': { label: '🎨 Creative', color: '#ec4899' },
-    'LIGHT_TASKS': { label: '✅ Light Tasks', color: '#10b981' }
+    'DEEP_FOCUS': { label: 'Deep Focus', color: '#6366f1', gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)', emoji: '🧠', bg: 'rgba(99, 102, 241, 0.1)' },
+    'REACTIVE': { label: 'Reactive', color: '#f59e0b', gradient: 'linear-gradient(135deg, #f59e0b, #fb923c)', emoji: '⚡', bg: 'rgba(245, 158, 11, 0.1)' },
+    'BATCH_PROCESSING': { label: 'Batch Processing', color: '#8b5cf6', gradient: 'linear-gradient(135deg, #8b5cf6, #a855f7)', emoji: '📦', bg: 'rgba(139, 92, 246, 0.1)' },
+    'CREATIVE': { label: 'Creative', color: '#ec4899', gradient: 'linear-gradient(135deg, #ec4899, #f472b6)', emoji: '🎨', bg: 'rgba(236, 72, 153, 0.1)' },
+    'LIGHT_TASKS': { label: 'Light Tasks', color: '#10b981', gradient: 'linear-gradient(135deg, #10b981, #34d399)', emoji: '✅', bg: 'rgba(16, 185, 129, 0.1)' }
   };
+
+  const categoryInfo = categories[task.category] || categories['DEEP_FOCUS'];
 
   return (
     <motion.div
-      className="completed-task-card-enhanced"
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.03 }}
-      whileHover={{ x: 4 }}
+      className="completed-task-premium"
+      initial={{ opacity: 0, x: -30, scale: 0.95 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      transition={{ 
+        delay: index * 0.05,
+        type: "spring",
+        stiffness: 200,
+        damping: 20
+      }}
+      whileHover={{ 
+        x: 8, 
+        scale: 1.02,
+        boxShadow: `0 16px 48px ${categoryInfo.bg}`
+      }}
     >
-      <div className="completed-task-icon">
-        <div className="completion-checkmark">✅</div>
+      {/* Animated gradient border */}
+      <div className="completed-border-glow" style={{ background: categoryInfo.gradient }} />
+      
+      {/* Left side - Animated Checkmark */}
+      <div className="completed-check-container">
+        <motion.div 
+          className="completed-check-circle"
+          style={{ background: categoryInfo.gradient }}
+          initial={{ scale: 0, rotate: -180 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ 
+            delay: index * 0.05 + 0.2,
+            type: "spring",
+            stiffness: 300,
+            damping: 15
+          }}
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: index * 0.05 + 0.4 }}
+          >
+            ✓
+          </motion.div>
+        </motion.div>
+        <div className="completed-pulse-ring" style={{ borderColor: categoryInfo.color }} />
       </div>
       
-      <div className="completed-task-content">
-        <div className="completed-task-header">
-          <h4 className="completed-task-title">{task.activity}</h4>
-          <span className="completed-task-date">
-            {new Date(task.timestamp).toLocaleDateString()}
-          </span>
-        </div>
-        
-        <div className="completed-task-meta">
-          <span 
-            className="completed-category-badge" 
-            style={{ backgroundColor: `${categories[task.category]?.color}20`, color: categories[task.category]?.color }}
+      {/* Main content */}
+      <div className="completed-content-premium">
+        {/* Header with title and date */}
+        <div className="completed-header-premium">
+          <div className="completed-title-section">
+            <span className="completed-emoji-large">{categoryInfo.emoji}</span>
+            <h4 className="completed-title-premium">{task.activity}</h4>
+          </div>
+          <motion.div 
+            className="completed-date-premium"
+            whileHover={{ scale: 1.1 }}
           >
-            {categories[task.category]?.label}
-          </span>
-          <span className="completed-duration-badge">
-            <Clock size={14} />
-            {task.duration} min
-          </span>
-          <span className="completed-weight-badge">
-            Weight: {task.weight}/5
-          </span>
+            <Calendar size={14} />
+            <span>{new Date(task.timestamp).toLocaleDateString('en-US', { 
+              month: 'short', 
+              day: 'numeric' 
+            })}</span>
+          </motion.div>
         </div>
         
-        <div className="completed-task-time">
-          {task.startTime && task.endTime && (
-            <span className="time-range">
-              {new Date(`2000-01-01T${task.startTime}`).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {new Date(`2000-01-01T${task.endTime}`).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+        {/* Stats row with beautiful badges */}
+        <div className="completed-stats-premium">
+          <motion.div 
+            className="stat-badge-premium category-stat"
+            style={{ 
+              background: categoryInfo.bg,
+              borderColor: categoryInfo.color
+            }}
+            whileHover={{ scale: 1.05, y: -2 }}
+          >
+            <span className="stat-icon">{categoryInfo.emoji}</span>
+            <span className="stat-text" style={{ color: categoryInfo.color }}>
+              {categoryInfo.label}
             </span>
-          )}
+          </motion.div>
+          
+          <motion.div 
+            className="stat-badge-premium duration-stat"
+            whileHover={{ scale: 1.05, y: -2 }}
+          >
+            <Clock size={14} className="stat-icon" />
+            <span className="stat-text">{task.duration} min</span>
+          </motion.div>
+          
+          <motion.div 
+            className="stat-badge-premium weight-stat"
+            whileHover={{ scale: 1.05, y: -2 }}
+          >
+            <span className="stat-icon">⚖️</span>
+            <span className="stat-text">Weight {task.weight}/5</span>
+          </motion.div>
         </div>
+        
+        {/* Time range with beautiful styling */}
+        {task.startTime && task.endTime && (
+          <motion.div 
+            className="completed-time-premium"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: index * 0.05 + 0.3 }}
+          >
+            <div className="time-icon-premium">
+              <Clock size={14} />
+            </div>
+            <span className="time-text-premium">
+              {new Date(`2000-01-01T${task.startTime}`).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+            </span>
+            <span className="time-arrow">→</span>
+            <span className="time-text-premium">
+              {new Date(`2000-01-01T${task.endTime}`).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+            </span>
+          </motion.div>
+        )}
       </div>
+      
+      {/* Success indicator */}
+      <motion.div 
+        className="completed-success-indicator"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ delay: index * 0.05 + 0.5 }}
+      >
+        🎉
+      </motion.div>
     </motion.div>
   );
 };
 
-// Task Modal Component - SIMPLIFIED WITHOUT ANIMATIONS
+// Task Modal Component - FIXED
 const TaskModal = ({ title, children, onClose, onSubmit }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
-    e.stopPropagation();
     onSubmit(e);
   };
 
   const handleOverlayClick = (e) => {
+    // Only close if clicking directly on overlay
     if (e.target.classList.contains('modal-overlay')) {
-      e.preventDefault();
-      e.stopPropagation();
       onClose();
     }
-  };
-
-  const handleCloseClick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onClose();
   };
 
   return (
     <div
       className="modal-overlay"
       onClick={handleOverlayClick}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        pointerEvents: 'auto',
+        touchAction: 'auto'
+      }}
     >
       <div
         className="task-modal"
         onClick={(e) => e.stopPropagation()}
+        style={{
+          pointerEvents: 'auto',
+          touchAction: 'auto'
+        }}
       >
         <div className="modal-header">
           <h2>{title}</h2>
           <button 
             type="button"
             className="modal-close" 
-            onClick={handleCloseClick}
+            onClick={onClose}
           >
             ×
           </button>
@@ -835,7 +1014,7 @@ const TaskModal = ({ title, children, onClose, onSubmit }) => {
             <button 
               type="button" 
               className="btn-secondary" 
-              onClick={handleCloseClick}
+              onClick={onClose}
             >
               Cancel
             </button>
