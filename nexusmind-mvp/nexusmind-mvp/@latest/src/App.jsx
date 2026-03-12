@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster, toast } from 'react-hot-toast';
 import { useStore } from './store/useStore';
+import authService from './services/authService';
 import Sidebar from './components/common/Sidebar';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -15,20 +16,41 @@ import './App.css';
 
 function App() {
   const [user, setUser] = useState(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
   const { theme } = useStore();
 
-  // Check for saved user on mount
+  // Check authentication on mount
   useEffect(() => {
-    const savedUser = localStorage.getItem('nexusmind-user');
-    if (savedUser) {
+    const checkAuth = async () => {
       try {
-        const userData = JSON.parse(savedUser);
-        setUser(userData);
+        if (authService.isAuthenticated()) {
+          const currentUser = authService.getCurrentUser();
+          setUser(currentUser);
+          
+          // Validate session with backend
+          const isValid = await authService.validateSession();
+          if (!isValid) {
+            setUser(null);
+            authService.logout();
+          }
+        }
       } catch (error) {
-        localStorage.removeItem('nexusmind-user');
+        console.error('Auth check failed:', error);
+        setUser(null);
+        authService.logout();
+      } finally {
+        setIsAuthChecking(false);
       }
-    }
+    };
+
+    checkAuth();
   }, []);
+
+  // Handle successful login
+  const handleLoginSuccess = () => {
+    const currentUser = authService.getCurrentUser();
+    setUser(currentUser);
+  };
 
   // Apply theme
   useEffect(() => {
@@ -36,13 +58,22 @@ function App() {
   }, [theme]);
 
   const handleLogout = () => {
+    authService.logout();
     setUser(null);
-    localStorage.removeItem('nexusmind-user');
     toast.success('Logged out successfully', {
       icon: '👋',
       duration: 2000
     });
   };
+
+  // Show loading while checking authentication
+  if (isAuthChecking) {
+    return (
+      <div className="app-loading">
+        <div className="spinner"></div>
+      </div>
+    );
+  }
 
   return (
     <ErrorBoundary>
@@ -76,7 +107,7 @@ function App() {
           {!user ? (
             // Show login page if not authenticated
             <Routes>
-              <Route path="/login" element={<Login />} />
+              <Route path="/login" element={<Login onLoginSuccess={handleLoginSuccess} />} />
               <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
           ) : (

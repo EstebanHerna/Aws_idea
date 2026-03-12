@@ -1,45 +1,59 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Mail, Lock, Brain, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mail, Lock, Brain, Sparkles, AlertTriangle, User } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import NexusOwl from '../components/common/NexusOwl';
-import { DEMO_USERS } from '../config';
+import authService from '../services/authService';
 import './Login.css';
 
-const Login = () => {
+const Login = ({ onLoginSuccess }) => {
+  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
 
-    // Simple authentication check
-    const user = DEMO_USERS.find(
-      u => u.email === email && u.password === password
-    );
-
-    if (user) {
-      // Save user to localStorage
-      localStorage.setItem('nexusmind-user', JSON.stringify(user));
-      toast.success(`Welcome back, ${user.name}! 🎉`);
-      // Force page reload to trigger App.jsx useEffect
-      window.location.href = '/dashboard';
-    } else {
-      toast.error('Invalid credentials. Try demo@nexusmind.ai / Esteban');
+    try {
+      if (isLogin) {
+        // Login
+        await authService.login(email, password);
+        toast.success('Welcome back! 🎉');
+      } else {
+        // Register
+        await authService.register(name, email, password);
+        toast.success('Account created successfully! 🎉');
+      }
+      
+      // Call callback to update App state
+      if (onLoginSuccess) {
+        onLoginSuccess();
+      }
+      
+      // Navigate to dashboard
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      const errorMessage = err.message || 'Authentication failed. Please try again.';
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
       setLoading(false);
     }
   };
 
-  const handleDemoLogin = () => {
-    const user = DEMO_USERS[0];
-    localStorage.setItem('nexusmind-user', JSON.stringify(user));
-    toast.success(`Welcome, ${user.name}! 🎉`);
-    // Force page reload to trigger App.jsx useEffect
-    window.location.href = '/dashboard';
+  const toggleMode = () => {
+    setIsLogin(!isLogin);
+    setError('');
+    setName('');
+    setEmail('');
+    setPassword('');
   };
 
   return (
@@ -51,7 +65,7 @@ const Login = () => {
         <div className="gradient-orb orb-3"></div>
       </div>
 
-      {/* Left Panel - Epic Design */}
+      {/* Left Panel */}
       <motion.div 
         className="login-left-panel"
         initial={{ opacity: 0, x: -50 }}
@@ -135,7 +149,7 @@ const Login = () => {
         </div>
       </motion.div>
 
-      {/* Login Card */}
+      {/* Login/Register Card */}
       <motion.div
         className="login-card"
         initial={{ opacity: 0, y: 20 }}
@@ -152,12 +166,55 @@ const Login = () => {
             NexusMind
           </h1>
           <p className="login-subtitle">
-            AI-Powered Cognitive Load Balancer
+            {isLogin ? 'Welcome Back!' : 'Create Your Account'}
           </p>
         </div>
 
+        {/* Error Message */}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              className="error-banner"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <AlertTriangle size={18} />
+              <span>{error}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Form */}
         <form className="login-form" onSubmit={handleSubmit}>
+          <AnimatePresence mode="wait">
+            {!isLogin && (
+              <motion.div
+                className="form-group"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+              >
+                <label>
+                  <User size={18} />
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError('');
+                  }}
+                  placeholder="Enter your full name"
+                  required={!isLogin}
+                  autoComplete="name"
+                  disabled={loading}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div className="form-group">
             <label>
               <Mail size={18} />
@@ -166,10 +223,14 @@ const Login = () => {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError('');
+              }}
               placeholder="Enter your email"
               required
-              autoComplete="off"
+              autoComplete="email"
+              disabled={loading}
             />
           </div>
 
@@ -181,10 +242,14 @@ const Login = () => {
             <input
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError('');
+              }}
+              placeholder={isLogin ? 'Enter your password' : 'Create a password (min 6 characters)'}
               required
-              autoComplete="off"
+              autoComplete={isLogin ? 'current-password' : 'new-password'}
+              disabled={loading}
             />
           </div>
 
@@ -192,15 +257,15 @@ const Login = () => {
             type="submit"
             className="btn-login"
             disabled={loading}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: loading ? 1 : 1.02 }}
+            whileTap={{ scale: loading ? 1 : 0.98 }}
           >
             {loading ? (
               <div className="spinner-small"></div>
             ) : (
               <>
                 <Sparkles size={18} />
-                Sign In to Dashboard
+                {isLogin ? 'Sign In' : 'Create Account'}
               </>
             )}
           </motion.button>
@@ -211,22 +276,21 @@ const Login = () => {
 
           <motion.button
             type="button"
-            className="btn-demo"
-            onClick={handleDemoLogin}
+            className="btn-toggle-mode"
+            onClick={toggleMode}
             disabled={loading}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            <Sparkles size={18} />
-            Try Demo Account
+            {isLogin ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
           </motion.button>
         </form>
 
         {/* Info */}
         <div className="login-info">
+          <p>🔒 Secure authentication</p>
           <p>🧠 Optimize your cognitive performance</p>
           <p>📊 Track productivity patterns with AI</p>
-          <p>⚡ Smart task recommendations</p>
         </div>
       </motion.div>
     </div>
